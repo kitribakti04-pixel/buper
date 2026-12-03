@@ -1,0 +1,3962 @@
+<!-- --------- bagian pertama --------- -->
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistem Informasi, Reservasi & Penyewaan Bumi Perkemahan (Buper) Kitri Bakti – Curug, Kabupaten Tangerang. Cek ketersediaan jadwal, tarif fasilitas, pengajuan sewa, dan manajemen pengelola." />
+  <meta name="author" content="Pengelola Bumi Perkemahan Kitri Bakti - Kwarcab Tangerang" />
+  <title>Buper Kitri Bakti Curug – Sistem Informasi & Penyewaan Bumi Perkemahan</title>
+
+  <!-- Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- SheetJS (XLSX) CDN untuk Export Laporan Excel/CSV -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- QRCode.js CDN untuk Validasi Dokumen SIPB / Invoice -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            rimba: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            tunas: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(6, 78, 59, 0.12)',
+            card: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+<!-- --------- akhir bagian pertama --------- -->
+
+<!-- --------- bagian kedua --------- -->
+<style>
+  /* --------- bagian kedua --------- */
+  :root {
+    --kb-rimba: #065f46;
+    --kb-rimba-dark: #064e3b;
+    --kb-tunas: #d97706;
+    --kb-surface: #f8fafc;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #059669;
+  }
+
+  /* Hero Pattern & Gradient */
+  .hero-buper-bg {
+    background:
+      linear-gradient(115deg, rgba(2, 44, 34, 0.92) 0%, rgba(6, 78, 59, 0.84) 52%, rgba(120, 53, 15, 0.68) 100%),
+      url('https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  }
+
+  /* Glassmorphism Helper */
+  .glass-nav {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Card Hover Elevation */
+  .card-hover {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px -12px rgba(6, 78, 59, 0.16);
+    border-color: #10b981;
+  }
+
+  /* Print Styles for Official SIPB & Invoice */
+  @media print {
+    body * {
+      visibility: hidden !important;
+    }
+    #printable-document-area, #printable-document-area * {
+      visibility: visible !important;
+    }
+    #printable-document-area {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 16px !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+    }
+    .no-print {
+      display: none !important;
+    }
+  }
+  /* --------- akhir bagian kedua --------- */
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
+
+  <!-- Global Loading Overlay (Saat Fetch / Sync Google Apps Script) -->
+  <div id="global-loading-overlay" class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-emerald-100 px-7 py-6 max-w-sm w-full text-center">
+      <div class="mx-auto mb-4 w-12 h-12 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin"></div>
+      <h4 id="global-loading-title" class="font-display font-bold text-slate-900 text-base">Menyinkronkan Data...</h4>
+      <p id="global-loading-desc" class="text-xs text-slate-500 mt-1">Menghubungkan ke server Buper Kitri Bakti Curug.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[9998] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+<!-- --------- akhir bagian kedua --------- -->
+
+<!-- --------- bagian ketiga --------- -->
+  <!-- Top Utility Bar -->
+  <div class="bg-rimba-950 text-emerald-100 text-xs py-2 border-b border-rimba-800/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-location-dot text-tunas-400"></i>
+          <span>Kec. Curug, Kabupaten Tangerang, Banten</span>
+        </span>
+        <span class="hidden md:inline-flex items-center gap-1.5 text-emerald-200/90">
+          <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          <span>Dikelola Kwarcab Gerakan Pramuka Kab. Tangerang</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="live-sync-indicator" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rimba-900/90 border border-rimba-700/70 text-[11px] text-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Siap Sinkronisasi</span>
+        </span>
+        <button type="button" onclick="syncAllFromServer(true)" title="Sinkronkan ulang data dari Google Sheets" class="hover:text-white transition inline-flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-rotate"></i>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation Header -->
+  <header id="main-navbar" class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 shadow-xs no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-18">
+        <!-- Brand Logo -->
+        <a href="#beranda" onclick="switchPublicSection('beranda')" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rimba-700 to-rimba-900 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+            <i class="fa-solid fa-campground text-lg text-tunas-300"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
+              BUPER <span class="text-rimba-700">KITRI BAKTI</span>
+            </div>
+            <div class="text-[11px] font-medium text-slate-500">Curug • Kabupaten Tangerang</div>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links (Public View) -->
+        <nav id="public-nav-links" class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-700">
+          <a href="#beranda" onclick="switchPublicSection('beranda')" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-rimba-800 transition">Beranda</a>
+          <a href="#fasilitas" onclick="switchPublicSection('fasilitas')" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-rimba-800 transition">Fasilitas & Tarif</a>
+          <a href="#kalender" onclick="switchPublicSection('kalender')" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-rimba-800 transition">Kalender Jadwal</a>
+          <a href="#pengajuan-sewa" onclick="switchPublicSection('pengajuan-sewa')" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-rimba-800 transition">Ajukan Sewa</a>
+          <a href="#cek-status" onclick="switchPublicSection('cek-status')" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-rimba-800 transition">Cek Booking</a>
+          <a href="#tata-tertib" onclick="switchPublicSection('tata-tertib')" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-rimba-800 transition">Tata Tertib</a>
+        </nav>
+
+        <!-- Right Actions (Auth / Portal Switch) -->
+        <div class="flex items-center gap-2.5">
+          <div id="active-session-badge" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 text-rimba-900 px-3 py-1.5 rounded-xl text-xs font-semibold">
+            <i class="fa-solid fa-user-check text-rimba-600"></i>
+            <span id="active-session-label">Admin</span>
+          </div>
+
+          <button id="btn-open-portal" type="button" onclick="togglePortalView()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rimba-800 hover:bg-rimba-900 text-white shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span id="btn-portal-text">Login Pengelola</span>
+          </button>
+
+          <button id="btn-logout-session" type="button" onclick="logoutSession()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer" title="Keluar dari akun">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Buka Menu">
+            <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="lg:hidden hidden pb-4 pt-2 border-t border-slate-100 space-y-1 text-sm font-medium">
+        <a href="#beranda" onclick="switchPublicSection('beranda', true)" class="block px-3 py-2.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-rimba-800">Beranda</a>
+        <a href="#fasilitas" onclick="switchPublicSection('fasilitas', true)" class="block px-3 py-2.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-rimba-800">Fasilitas & Tarif</a>
+        <a href="#kalender" onclick="switchPublicSection('kalender', true)" class="block px-3 py-2.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-rimba-800">Kalender Jadwal</a>
+        <a href="#pengajuan-sewa" onclick="switchPublicSection('pengajuan-sewa', true)" class="block px-3 py-2.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-rimba-800">Ajukan Sewa</a>
+        <a href="#cek-status" onclick="switchPublicSection('cek-status', true)" class="block px-3 py-2.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-rimba-800">Cek Booking</a>
+        <a href="#tata-tertib" onclick="switchPublicSection('tata-tertib', true)" class="block px-3 py-2.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-rimba-800">Tata Tertib</a>
+      </div>
+    </div>
+  </header>
+<!-- --------- akhir bagian ketiga --------- -->
+
+<!-- --------- bagian keempat --------- -->
+  <!-- PUBLIC LANDING CONTAINER -->
+  <main id="public-landing-container" class="flex-1">
+
+    <!-- HERO SECTION -->
+    <section id="beranda" class="hero-buper-bg text-white relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-xs border border-white/25 text-xs font-semibold text-tunas-200">
+              <i class="fa-solid fa-tree"></i>
+              <span>Pusat Kegiatan Kepramukaan, Diklat, Pelatihan & Wisata Alam</span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold leading-[1.12] tracking-tight">
+              Bumi Perkemahan <span class="text-tunas-300">Kitri Bakti</span> Curug, Tangerang
+            </h1>
+
+            <p class="text-slate-100/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Kawasan perkemahan asri dan representatif di Kecamatan Curug, Kabupaten Tangerang. Ideal untuk perkemahan Gugus Depan, Jambore, Latihan Dasar, Outbound, Rapat Kerja, hingga kegiatan instansi dan komunitas.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+              <button type="button" onclick="switchPublicSection('kalender')" class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl bg-tunas-500 hover:bg-tunas-600 text-slate-950 font-bold text-sm shadow-lg shadow-amber-950/30 transition cursor-pointer">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Cek Ketersediaan Tanggal</span>
+              </button>
+
+              <button type="button" onclick="switchPublicSection('pengajuan-sewa')" class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl bg-white text-rimba-900 hover:bg-emerald-50 font-bold text-sm shadow-lg transition cursor-pointer">
+                <i class="fa-solid fa-file-pen"></i>
+                <span>Ajukan Penyewaan Sekarang</span>
+              </button>
+
+              <button type="button" onclick="switchPublicSection('fasilitas')" class="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm backdrop-blur-xs transition cursor-pointer">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Lihat Tarif & Area</span>
+              </button>
+            </div>
+
+            <!-- Highlight Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/15">
+              <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div id="hero-stat-kavling" class="font-display text-xl sm:text-2xl font-extrabold text-tunas-300">24+</div>
+                <div class="text-[11px] text-emerald-100/85">Kavling & Area Utama</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div class="font-display text-xl sm:text-2xl font-extrabold text-tunas-300">2.500+</div>
+                <div class="text-[11px] text-emerald-100/85">Kapasitas Peserta</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div id="hero-stat-approved" class="font-display text-xl sm:text-2xl font-extrabold text-emerald-300">0</div>
+                <div class="text-[11px] text-emerald-100/85">Kegiatan Terjadwal</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div class="font-display text-xl sm:text-2xl font-extrabold text-white">24 Jam</div>
+                <div class="text-[11px] text-emerald-100/85">Keamanan & Pos Jaga</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Availability & Booking Tracker Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-emerald-100 p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-rimba-700">Layanan Cepat</span>
+                  <h2 class="font-display text-lg font-extrabold text-slate-900">Cek Tanggal & Status Sewa</h2>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-rimba-700 flex items-center justify-center">
+                  <i class="fa-solid fa-magnifying-glass-location"></i>
+                </span>
+              </div>
+
+              <!-- Quick Date Check -->
+              <div class="space-y-3">
+                <label class="block text-xs font-semibold text-slate-700">Cek Ketersediaan Tanggal Check-in</label>
+                <div class="flex gap-2">
+                  <input id="quick-check-date" type="date" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600 focus:border-rimba-600" />
+                  <button type="button" onclick="quickCheckAvailability()" class="px-4 py-2.5 rounded-xl bg-rimba-700 hover:bg-rimba-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0">
+                    Cek
+                  </button>
+                </div>
+                <div id="quick-check-result" class="hidden text-xs rounded-xl p-3 border"></div>
+              </div>
+
+              <!-- Quick Booking Code Lookup -->
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <label class="block text-xs font-semibold text-slate-700">Lacak Pengajuan via Kode Booking</label>
+                <div class="flex gap-2">
+                  <input id="quick-kode-input" type="text" placeholder="Contoh: KB-2026-001" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-tunas-500 focus:border-tunas-500" />
+                  <button type="button" onclick="quickTrackBooking()" class="px-4 py-2.5 rounded-xl bg-tunas-500 hover:bg-tunas-600 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0">
+                    Lacak
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tarif Tier Info Box -->
+              <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                <div class="font-bold flex items-center gap-1.5 text-amber-900">
+                  <i class="fa-solid fa-tag text-tunas-600"></i>
+                  <span>Dua Skema Tarif Transparan</span>
+                </div>
+                <p class="text-amber-900/85 leading-relaxed">
+                  Tersedia tarif khusus <strong>Pramuka / Pelajar / Gugus Depan</strong> dan tarif <strong>Umum / Instansi / Perusahaan</strong> sesuai ketentuan pengelolaan Buper Kitri Bakti.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+<!-- --------- akhir bagian keempat --------- -->
+
+<!-- --------- bagian kelima --------- -->
+    <!-- SECTION 2: KATALOG AREA & FASILITAS YANG DISEWAKAN -->
+    <section id="fasilitas" class="py-16 lg:py-20 bg-white border-b border-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-rimba-800 border border-emerald-200 text-xs font-bold">
+              <i class="fa-solid fa-map-location-dot"></i>
+              Katalog Area & Fasilitas
+            </span>
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Pilihan Kavling, Gedung & Fasilitas Buper
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Pilih area perkemahan, gedung pertemuan, wisma, lapangan, atau perlengkapan tambahan sesuai kebutuhan kegiatan Anda di Curug.
+            </p>
+          </div>
+
+          <!-- Category & Tariff Mode Filter Controls -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" onclick="setCatalogTariffMode('pramuka')" id="btn-tariff-pramuka" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-rimba-800 text-white shadow-xs transition cursor-pointer">
+                Tarif Pramuka / Pelajar
+              </button>
+              <button type="button" onclick="setCatalogTariffMode('umum')" id="btn-tariff-umum" class="px-3.5 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition cursor-pointer">
+                Tarif Umum / Instansi
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="catalog-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-8">
+          <button type="button" data-cat="ALL" onclick="filterCatalogCategory('ALL')" class="catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-rimba-800 text-white whitespace-nowrap transition cursor-pointer">
+            Semua Fasilitas
+          </button>
+          <button type="button" data-cat="Kavling Kemah" onclick="filterCatalogCategory('Kavling Kemah')" class="catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-rimba-800 whitespace-nowrap transition cursor-pointer">
+            Kavling Tapak Kemah
+          </button>
+          <button type="button" data-cat="Aula & Pendopo" onclick="filterCatalogCategory('Aula & Pendopo')" class="catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-rimba-800 whitespace-nowrap transition cursor-pointer">
+            Aula & Pendopo
+          </button>
+          <button type="button" data-cat="Lapangan Utama" onclick="filterCatalogCategory('Lapangan Utama')" class="catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-rimba-800 whitespace-nowrap transition cursor-pointer">
+            Lapangan Utama
+          </button>
+          <button type="button" data-cat="Wisma & Penginapan" onclick="filterCatalogCategory('Wisma & Penginapan')" class="catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-rimba-800 whitespace-nowrap transition cursor-pointer">
+            Wisma & Penginapan
+          </button>
+          <button type="button" data-cat="Perlengkapan Tambahan" onclick="filterCatalogCategory('Perlengkapan Tambahan')" class="catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-rimba-800 whitespace-nowrap transition cursor-pointer">
+            Fasilitas Pendukung (Add-ons)
+          </button>
+        </div>
+
+        <!-- Dynamic Facility Cards Grid -->
+        <div id="catalog-cards-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered dynamically via renderFacilityCatalog() -->
+        </div>
+      </div>
+    </section>
+<!-- --------- akhir bagian kelima --------- -->
+
+<!-- --------- bagian keenam --------- -->
+    <!-- SECTION 3: KALENDER KETERSEDIAAN REAL-TIME -->
+    <section id="kalender" class="py-16 lg:py-20 bg-slate-50 border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold">
+              <i class="fa-solid fa-calendar-check"></i>
+              Kalender Ketersediaan Real-Time
+            </span>
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Jadwal & Ketersediaan Buper Kitri Bakti
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Pantau tanggal yang sudah terbooking atau dalam proses verifikasi sebelum mengajukan jadwal kegiatan Anda.
+            </p>
+          </div>
+
+          <!-- Month Navigation & Area Filter -->
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="calendar-facility-filter" onchange="renderAvailabilityCalendar()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rimba-600">
+              <option value="ALL">Semua Area & Kavling</option>
+            </select>
+
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-2xs">
+              <button type="button" onclick="changeCalendarMonth(-1)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-700 transition cursor-pointer" title="Bulan Sebelumnya">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <span id="calendar-month-label" class="px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 min-w-[130px] text-center">
+                Desember 2026
+              </span>
+              <button type="button" onclick="changeCalendarMonth(1)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-700 transition cursor-pointer" title="Bulan Berikutnya">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend Bar -->
+        <div class="flex flex-wrap items-center gap-4 mb-5 bg-white px-4 py-3 rounded-xl border border-slate-200/80 text-xs font-medium">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-100 border border-emerald-400 inline-block"></span>
+            <span class="text-slate-700">Tersedia (Bisa Diajukan)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-sm bg-amber-100 border border-amber-400 inline-block"></span>
+            <span class="text-slate-700">Menunggu Verifikasi / Terbooking Sebagian</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-sm bg-rose-100 border border-rose-400 inline-block"></span>
+            <span class="text-slate-700">Terbooking / Disetujui</span>
+          </div>
+          <div class="ml-auto text-slate-500 hidden sm:block">
+            Klik tanggal pada kalender untuk melihat detail agenda atau langsung pilih tanggal mulai sewa.
+          </div>
+        </div>
+
+        <!-- Calendar Grid + Selected Date Agenda Detail -->
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-card p-4 sm:p-6">
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] sm:text-xs font-bold text-slate-500 uppercase pb-3 border-b border-slate-100 mb-3">
+              <div>Min</div>
+              <div>Sen</div>
+              <div>Sel</div>
+              <div>Rab</div>
+              <div>Kam</div>
+              <div>Jum</div>
+              <div class="text-rose-600">Sab</div>
+            </div>
+            <div id="availability-calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+              <!-- Rendered dynamically via renderAvailabilityCalendar() -->
+            </div>
+          </div>
+
+          <!-- Selected Date Detail Card -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-card p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-rimba-700">Rincian Tanggal</span>
+                <h3 id="selected-date-title" class="font-display font-bold text-slate-900 text-base">Pilih Tanggal</h3>
+              </div>
+              <span id="selected-date-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-rimba-800 border border-emerald-200">
+                Tersedia
+              </span>
+            </div>
+
+            <div id="selected-date-events" class="space-y-3 text-xs text-slate-600 min-h-[150px]">
+              <p class="text-slate-500 leading-relaxed">
+                Klik salah satu tanggal di kalender untuk melihat kegiatan terdaftar, area yang digunakan, atau langsung mengisi tanggal check-in pada formulir penyewaan.
+              </p>
+            </div>
+
+            <button id="btn-use-selected-date" type="button" onclick="applySelectedDateToBooking()" class="w-full py-2.5 px-4 rounded-xl bg-rimba-700 hover:bg-rimba-800 text-white text-xs sm:text-sm font-bold transition inline-flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-calendar-plus"></i>
+              <span>Gunakan Tanggal Ini untuk Sewa</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+<!-- --------- akhir bagian keenam --------- -->
+
+<!-- --------- bagian ketujuh --------- -->
+    <!-- SECTION 4: FORM PENGAJUAN PENYEWAAN INTERAKTIF (WIZARD 3 LANGKAH + KALKULATOR BIAYA + UPLOAD PDF) -->
+    <section id="pengajuan-sewa" class="py-16 lg:py-20 bg-white border-b border-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10 space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-rimba-800 border border-emerald-200 text-xs font-bold">
+            <i class="fa-solid fa-file-signature"></i>
+            Formulir Reservasi Online
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Ajukan Penyewaan Bumi Perkemahan Kitri Bakti
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Lengkapi data penanggung jawab, jadwal & pilihan area/fasilitas, serta unggah Surat Permohonan (PDF) untuk mendapatkan Kode Booking otomatis.
+          </p>
+        </div>
+
+        <!-- Stepper Indicator -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-8 max-w-4xl">
+          <button type="button" onclick="goToBookingStep(1)" id="step-tab-1" class="flex items-center gap-2.5 p-3 sm:p-3.5 rounded-xl border-2 border-rimba-700 bg-emerald-50/70 text-left transition cursor-pointer">
+            <span class="w-7 h-7 rounded-lg bg-rimba-700 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">1</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-rimba-950 truncate">Data Pemesan</div>
+              <div class="text-[11px] text-slate-500 hidden sm:block">Identitas & Kategori</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="goToBookingStep(2)" id="step-tab-2" class="flex items-center gap-2.5 p-3 sm:p-3.5 rounded-xl border border-slate-200 bg-white text-left transition cursor-pointer">
+            <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 font-display font-bold text-xs flex items-center justify-center shrink-0">2</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Jadwal & Fasilitas</div>
+              <div class="text-[11px] text-slate-500 hidden sm:block">Tanggal & Add-ons</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="goToBookingStep(3)" id="step-tab-3" class="flex items-center gap-2.5 p-3 sm:p-3.5 rounded-xl border border-slate-200 bg-white text-left transition cursor-pointer">
+            <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 font-display font-bold text-xs flex items-center justify-center shrink-0">3</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Dokumen & Kirim</div>
+              <div class="text-[11px] text-slate-500 hidden sm:block">Surat PDF & Konfirmasi</div>
+            </div>
+          </button>
+        </div>
+
+        <form id="booking-wizard-form" onsubmit="submitBookingForm(event)" class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Form Steps (8 Cols) -->
+          <div class="lg:col-span-8 bg-slate-50/80 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6">
+
+            <!-- STEP 1: DATA PEMESAN -->
+            <div id="booking-step-1" class="space-y-5">
+              <div class="border-b border-slate-200 pb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900">Langkah 1: Data Penanggung Jawab & Instansi</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Pastikan nomor WhatsApp aktif agar tim pengelola dapat mengirimkan informasi verifikasi.</p>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="bk-nama-pj" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Penanggung Jawab <span class="text-rose-600">*</span></label>
+                  <input id="bk-nama-pj" name="namaPj" type="text" required placeholder="Contoh: Kak Ahmad Fauzi / Bapak Hendra" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+
+                <div>
+                  <label for="bk-jabatan" class="block text-xs font-bold text-slate-700 mb-1.5">Jabatan / Peran <span class="text-rose-600">*</span></label>
+                  <input id="bk-jabatan" name="jabatan" type="text" required placeholder="Contoh: Pembina Gudep / Ketua Panitia / HRD" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="bk-instansi" class="block text-xs font-bold text-slate-700 mb-1.5">Asal Gugus Depan / Sekolah / Instansi <span class="text-rose-600">*</span></label>
+                  <input id="bk-instansi" name="instansi" type="text" required placeholder="Contoh: Gudep 01.001-01.002 / SMPN 1 Curug / PT Maju Jaya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+
+                <div>
+                  <label for="bk-kategori" class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Penyewa (Penentu Tarif) <span class="text-rose-600">*</span></label>
+                  <select id="bk-kategori" name="kategoriPenyewa" onchange="recalculateBookingEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-600">
+                    <option value="Pramuka / Pelajar">Pramuka / Gugus Depan / Pelajar (Tarif Khusus)</option>
+                    <option value="Umum / Instansi">Umum / Instansi / Perusahaan / Komunitas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="bk-wa" class="block text-xs font-bold text-slate-700 mb-1.5">Nomor WhatsApp Aktif <span class="text-rose-600">*</span></label>
+                  <input id="bk-wa" name="whatsapp" type="tel" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+
+                <div>
+                  <label for="bk-email" class="block text-xs font-bold text-slate-700 mb-1.5">Email (Opsional)</label>
+                  <input id="bk-email" name="email" type="email" placeholder="contoh@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+              </div>
+
+              <div>
+                <label for="bk-alamat" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap Instansi / Domisili <span class="text-rose-600">*</span></label>
+                <textarea id="bk-alamat" name="alamat" rows="2" required placeholder="Tuliskan alamat lengkap di Curug / Kabupaten Tangerang / wilayah asal..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600"></textarea>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="button" onclick="goToBookingStep(2)" class="px-5 py-2.5 rounded-xl bg-rimba-700 hover:bg-rimba-800 text-white text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer">
+                  <span>Lanjut ke Jadwal & Fasilitas</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+<!-- --------- akhir bagian ketujuh --------- -->
+
+<!-- --------- bagian kedelapan --------- -->
+            <!-- STEP 2: JADWAL KEGIATAN & PILIHAN AREA/FASILITAS -->
+            <div id="booking-step-2" class="hidden space-y-6">
+              <div class="border-b border-slate-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-slate-900">Langkah 2: Jadwal Kegiatan & Pilihan Fasilitas</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Estimasi biaya dihitung otomatis berdasarkan durasi hari/malam, jumlah peserta, dan kategori penyewa.</p>
+                </div>
+                <span id="booking-duration-pill" class="px-3 py-1 rounded-full bg-emerald-100 text-rimba-900 text-xs font-bold">
+                  Durasi: 1 Hari / 1 Malam
+                </span>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="bk-nama-kegiatan" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Kegiatan <span class="text-rose-600">*</span></label>
+                  <input id="bk-nama-kegiatan" name="namaKegiatan" type="text" required placeholder="Contoh: Perkemahan Jumat Sabtu (Perjusa)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+
+                <div>
+                  <label for="bk-tgl-masuk" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Check-in <span class="text-rose-600">*</span></label>
+                  <input id="bk-tgl-masuk" name="tanggalMasuk" type="date" required onchange="recalculateBookingEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+
+                <div>
+                  <label for="bk-tgl-keluar" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Check-out <span class="text-rose-600">*</span></label>
+                  <input id="bk-tgl-keluar" name="tanggalKeluar" type="date" required onchange="recalculateBookingEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="bk-jumlah-peserta" class="block text-xs font-bold text-slate-700 mb-1.5">Estimasi Jumlah Peserta / Pengunjung <span class="text-rose-600">*</span></label>
+                  <input id="bk-jumlah-peserta" name="jumlahPeserta" type="number" min="1" value="50" required oninput="recalculateBookingEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+
+                <div>
+                  <label for="bk-catatan-khusus" class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tambahan / Kebutuhan Khusus</label>
+                  <input id="bk-catatan-khusus" name="catatan" type="text" placeholder="Contoh: Kedatangan rombongan pukul 13.00 WIB" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+                </div>
+              </div>
+
+              <!-- Conflict Warning Box -->
+              <div id="booking-conflict-alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-800 font-medium">
+                <i class="fa-solid fa-triangle-exclamation mr-1.5 text-rose-600"></i>
+                <span id="booking-conflict-text">Terdapat jadwal yang bersinggungan pada rentang tanggal tersebut.</span>
+              </div>
+
+              <!-- Checklist Area & Fasilitas -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-bold text-slate-800 uppercase tracking-wide">
+                    Pilih Kavling, Gedung, Lapangan atau Fasilitas Tambahan <span class="text-rose-600">*</span>
+                  </label>
+                  <span class="text-[11px] text-slate-500">Atur jumlah unit / paket sesuai kebutuhan</span>
+                </div>
+                <div id="booking-facility-selector" class="grid sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                  <!-- Rendered dynamically via renderBookingFacilitySelector() -->
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="goToBookingStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Kembali</span>
+                </button>
+                <button type="button" onclick="goToBookingStep(3)" class="px-5 py-2.5 rounded-xl bg-rimba-700 hover:bg-rimba-800 text-white text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer">
+                  <span>Lanjut ke Dokumen & Kirim</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+<!-- --------- akhir bagian kedelapan --------- -->
+
+<!-- --------- bagian kesembilan --------- -->
+            <!-- STEP 3: UPLOAD SURAT PERMOHONAN (PDF) & KIRIM PENGAJUAN -->
+            <div id="booking-step-3" class="hidden space-y-6">
+              <div class="border-b border-slate-200 pb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900">Langkah 3: Unggah Surat Permohonan (PDF) & Kirim Pengajuan</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Unggah surat permohonan resmi berformat PDF agar pengajuan dapat segera diverifikasi oleh Admin Buper Kitri Bakti.</p>
+              </div>
+
+              <!-- Upload Surat Permohonan PDF -->
+              <div class="bg-white rounded-2xl border-2 border-dashed border-emerald-300 hover:border-rimba-600 p-5 transition">
+                <label for="bk-surat-pdf" class="block cursor-pointer text-center space-y-2">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-rimba-700 mx-auto flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-file-pdf"></i>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900">
+                    Upload Surat Permohonan / Izin Kegiatan (PDF) <span class="text-rose-600">*</span>
+                  </div>
+                  <p class="text-xs text-slate-500">
+                    Klik untuk memilih file berformat <strong>.PDF</strong> (Maksimal 3 MB agar pengiriman ke Google Apps Script / Drive lancar).
+                  </p>
+                  <input id="bk-surat-pdf" name="suratPermohonanPdf" type="file" accept=".pdf,application/pdf" required onchange="handleBookingPdfUpload(event)" class="hidden" />
+                </label>
+
+                <!-- Uploaded PDF Preview Bar -->
+                <div id="bk-pdf-preview-box" class="hidden mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 px-3.5 py-2.5 rounded-xl">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
+                    <div class="min-w-0">
+                      <div id="bk-pdf-filename" class="text-xs font-bold text-slate-900 truncate">surat-permohonan.pdf</div>
+                      <div id="bk-pdf-filesize" class="text-[11px] text-slate-500">0 KB • Siap dikirim</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="previewUploadedPdfDraft()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100 text-rimba-800 border border-emerald-200 text-xs font-semibold transition cursor-pointer">
+                      <i class="fa-solid fa-eye mr-1"></i>Lihat
+                    </button>
+                    <button type="button" onclick="clearUploadedPdfDraft()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i>Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Agreement Checkbox -->
+              <label class="flex items-start gap-3 p-4 rounded-xl bg-amber-50/80 border border-amber-200/90 cursor-pointer">
+                <input id="bk-agree-rules" type="checkbox" required class="mt-0.5 w-4 h-4 rounded text-rimba-700 focus:ring-rimba-600" />
+                <span class="text-xs text-amber-950 leading-relaxed">
+                  Saya menyatakan data yang diisi adalah benar dan bersedia mematuhi seluruh <strong>Tata Tertib & SOP Penggunaan Bumi Perkemahan Kitri Bakti Curug</strong>, termasuk menjaga kebersihan kawasan, keamanan peserta, serta penyelesaian administrasi sesuai ketentuan pengelola.
+                </span>
+              </label>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button type="button" onclick="goToBookingStep(2)" class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Kembali ke Jadwal</span>
+                </button>
+
+                <button id="btn-submit-booking" type="submit" class="px-6 py-3.5 rounded-xl bg-rimba-800 hover:bg-rimba-900 text-white text-sm font-extrabold shadow-lg shadow-emerald-950/20 inline-flex items-center gap-2.5 transition cursor-pointer">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span>Kirim Pengajuan & Dapatkan Kode Booking</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Summary & Live Cost Calculator Sidebar (4 Cols) -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-5 sticky top-22">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-tunas-600">Kalkulator Real-Time</span>
+                <h3 class="font-display font-bold text-lg text-slate-900">Ringkasan Estimasi Sewa</h3>
+              </div>
+              <i class="fa-solid fa-calculator text-xl text-rimba-700"></i>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Kategori Penyewa:</span>
+                <span id="calc-kategori-label" class="font-bold text-slate-900">Pramuka / Pelajar</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Durasi Menginap / Sewa:</span>
+                <span id="calc-durasi-label" class="font-bold text-slate-900">1 Hari / 1 Malam</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Estimasi Peserta:</span>
+                <span id="calc-peserta-label" class="font-bold text-slate-900">50 Orang</span>
+              </div>
+            </div>
+
+            <div class="border-t border-b border-slate-100 py-3 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Item Terpilih</div>
+              <div id="calc-selected-items" class="space-y-2 text-xs text-slate-700 max-h-48 overflow-y-auto">
+                <p class="text-slate-400 italic">Belum ada area atau fasilitas yang dipilih.</p>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>Estimasi Total Biaya Sewa</span>
+                <span>IDR / Rupiah</span>
+              </div>
+              <div id="calc-grand-total" class="font-display text-2xl sm:text-3xl font-extrabold text-rimba-800">
+                Rp 0
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                *Estimasi awal dihitung otomatis. Nilai final dan ketentuan DP/pelunasan dikonfirmasi melalui verifikasi Admin Buper Kitri Bakti.
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+<!-- --------- akhir bagian kesembilan --------- -->
+
+<!-- --------- bagian kesepuluh --------- -->
+    <!-- SECTION 5: CEK STATUS BOOKING & CETAK BUKTI / INVOICE / SIPB -->
+    <section id="cek-status" class="py-16 lg:py-20 bg-slate-50 border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center space-y-2 mb-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tunas-100 text-amber-950 border border-amber-300 text-xs font-bold">
+            <i class="fa-solid fa-barcode"></i>
+            Pelacakan Reservasi
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Cek Status Booking & Dokumen Sewa
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Masukkan Kode Booking Anda (contoh: <span class="font-mono font-bold text-rimba-800">KB-2026-001</span>) atau nomor WhatsApp pemesan untuk memantau status persetujuan, pembayaran, dan mencetak dokumen.
+          </p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-card p-3 sm:p-4 mb-8">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input id="track-search-input" type="text" placeholder="Ketik Kode Booking atau No. WhatsApp..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchBookingStatus();}" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+            </div>
+            <button type="button" onclick="searchBookingStatus()" class="px-6 py-3 rounded-xl bg-rimba-800 hover:bg-rimba-900 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer shrink-0">
+              <i class="fa-solid fa-search"></i>
+              <span>Cari Booking</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Booking Search Result Area -->
+        <div id="track-booking-result" class="max-w-5xl mx-auto space-y-4">
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            Masukkan Kode Booking atau nomor WhatsApp di atas untuk menampilkan detail status pengajuan penyewaan Anda.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TATA TERTIB, SOP & KONTAK PENGELOLA -->
+    <section id="tata-tertib" class="py-16 lg:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-rimba-800 border border-emerald-200 text-xs font-bold">
+              <i class="fa-solid fa-clipboard-list"></i>
+              Tata Tertib & SOP Kawasan
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Ketentuan Penggunaan Bumi Perkemahan Kitri Bakti
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Demi menjaga kelestarian lingkungan, ketertiban bersama, dan keselamatan seluruh peserta kegiatan di Buper Kitri Bakti Curug, setiap penyewa wajib mematuhi aturan berikut:
+            </p>
+
+            <div class="space-y-3 text-sm text-slate-700">
+              <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="w-6 h-6 rounded-full bg-rimba-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div>
+                  <div class="font-bold text-slate-900">Administrasi & Surat Permohonan Resmi</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Pengajuan dilakukan minimal H-5 sebelum tanggal kegiatan dengan melampirkan Surat Permohonan (PDF) dan mendapatkan konfirmasi/SIPB dari Admin Pengelola.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="w-6 h-6 rounded-full bg-rimba-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div>
+                  <div class="font-bold text-slate-900">Kebersihan & Pengelolaan Sampah Mandiri</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Wajib menjaga kebersihan area tapak kemah, gedung, dan sanitasi. Sampah organik dan anorganik dipilah dan dikumpulkan ke titikTPS/pengelolaan sampah sebelum check-out.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="w-6 h-6 rounded-full bg-rimba-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <div>
+                  <div class="font-bold text-slate-900">Keamanan, Api Unggun & Ketertiban Malam</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Api unggun hanya diperbolehkan pada titik/alas aman yang diizinkan petugas dan wajib dipadamkan total setelah selesai. Dilarang membawa senjata tajam berbahaya, miras, dan obat terlarang.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="w-6 h-6 rounded-full bg-rimba-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <div>
+                  <div class="font-bold text-slate-900">Perlindungan Pepohonan & Fasilitas Sarpras</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Dilarang menebang/merusak pohon hidup serta dilarang memaku atau merusak struktur bangunan/fasilitas. Kerusakan akibat kelalaian menjadi tanggung jawab penyewa.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact & Location Card -->
+          <div class="lg:col-span-5 bg-rimba-950 text-white rounded-2xl p-6 sm:p-7 shadow-xl space-y-5">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-tunas-300">Sekretariat & Pos Pelayanan</span>
+              <h3 class="font-display text-xl font-extrabold">Hubungi Pengelola Buper Kitri Bakti</h3>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">
+                Butuh bantuan survei lokasi, penyesuaian paket kegiatan besar, atau konfirmasi pembayaran? Hubungi kanal resmi kami.
+              </p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="flex items-start gap-3 bg-white/10 rounded-xl p-3.5 border border-white/10">
+                <i class="fa-solid fa-map-pin text-tunas-300 text-base mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-white">Lokasi Kawasan</div>
+                  <div class="text-emerald-100/85 mt-0.5">Bumi Perkemahan Kitri Bakti, Kecamatan Curug, Kabupaten Tangerang, Provinsi Banten</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 bg-white/10 rounded-xl p-3.5 border border-white/10">
+                <i class="fa-brands fa-whatsapp text-emerald-400 text-base mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-white">Layanan WhatsApp Pengelola</div>
+                  <div id="contact-wa-display" class="text-emerald-100/85 mt-0.5">+62 812-0000-0000 (Admin Buper)</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 bg-white/10 rounded-xl p-3.5 border border-white/10">
+                <i class="fa-solid fa-clock text-tunas-300 text-base mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-white">Jam Operasional Administrasi</div>
+                  <div class="text-emerald-100/85 mt-0.5">Senin – Minggu: 08.00 – 17.00 WIB (Pos Keamanan 24 Jam)</div>
+                </div>
+              </div>
+            </div>
+
+            <a id="btn-wa-admin-direct" href="https://wa.me/6281200000000" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>Chat WhatsApp Pengelola Sekarang</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<!-- --------- akhir bagian kesepuluh --------- -->
+
+<!-- --------- bagian kesebelas --------- -->
+  <!-- PORTAL PENGELOLA / ADMIN & PETUGAS LAPANGAN CONTAINER -->
+  <section id="portal-management-container" class="hidden flex-1 bg-slate-100 min-h-[75vh]">
+    <!-- Login Gate Screen (Muncul saat belum login ke portal pengelola) -->
+    <div id="portal-login-screen" class="max-w-md mx-auto py-16 px-4">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-rimba-800 text-tunas-300 mx-auto flex items-center justify-center text-2xl shadow-md">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900">Portal Pengelola Buper</h2>
+          <p class="text-xs text-slate-500">
+            Masuk menggunakan akun <strong>Admin Pengelola</strong> atau <strong>Petugas Lapangan / Sarpras</strong> Buper Kitri Bakti Curug.
+          </p>
+        </div>
+
+        <form id="portal-login-form" onsubmit="handlePortalLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1">Username / ID Akun</label>
+            <input id="login-username" type="text" required placeholder="admin atau sarpras" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-rimba-800 hover:bg-rimba-900 text-white font-bold text-sm shadow-md transition cursor-pointer">
+            <i class="fa-solid fa-lock-open mr-1.5"></i> Masuk ke Dashboard
+          </button>
+        </form>
+
+        <!-- Quick Demo Role Helper -->
+        <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-2">
+          <div class="font-bold text-rimba-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-key text-rimba-700"></i>
+            <span>Akun Bawaan Sistem (Demo / Awal):</span>
+          </div>
+          <div class="text-slate-700 space-y-1">
+            <div>• <strong>Admin Buper:</strong> user <code class="bg-white px-1.5 py-0.5 rounded border">admin</code> / pass <code class="bg-white px-1.5 py-0.5 rounded border">kitribakti2026</code></div>
+            <div>• <strong>Petugas Sarpras:</strong> user <code class="bg-white px-1.5 py-0.5 rounded border">sarpras</code> / pass <code class="bg-white px-1.5 py-0.5 rounded border">lapangan2026</code></div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="fillDemoLogin('admin','kitribakti2026')" class="px-2.5 py-1 rounded-lg bg-rimba-700 text-white text-[11px] font-bold hover:bg-rimba-800 transition cursor-pointer">
+              Isi Admin
+            </button>
+            <button type="button" onclick="fillDemoLogin('sarpras','lapangan2026')" class="px-2.5 py-1 rounded-lg bg-tunas-500 text-slate-950 text-[11px] font-bold hover:bg-tunas-600 transition cursor-pointer">
+              Isi Sarpras
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="switchPublicSection('beranda')" class="w-full py-2 text-xs font-semibold text-slate-600 hover:text-rimba-800 transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Halaman Depan Publik
+        </button>
+      </div>
+    </div>
+
+    <!-- Authenticated Management Workspace -->
+    <div id="portal-workspace" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Sidebar Navigation (3 Cols) -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-card p-4 space-y-1.5 sticky top-22">
+          <div class="px-3 py-2.5 mb-2 rounded-xl bg-rimba-950 text-white">
+            <div class="text-[10px] uppercase tracking-wider text-tunas-300 font-bold" id="workspace-role-badge">ROLE: ADMIN</div>
+            <div class="font-display font-bold text-sm truncate" id="workspace-user-name">Administrator Buper</div>
+            <div class="text-[11px] text-emerald-200/80">Buper Kitri Bakti Curug</div>
+          </div>
+
+          <button type="button" data-admin-tab="dashboard" onclick="switchAdminTab('dashboard')" class="admin-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-rimba-900 transition cursor-pointer">
+            <i class="fa-solid fa-chart-pie w-4 text-rimba-700"></i>
+            <span>Ringkasan & Statistik</span>
+          </button>
+
+          <button type="button" data-admin-tab="bookings" onclick="switchAdminTab('bookings')" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-calendar-check w-4 text-tunas-600"></i>
+              <span>Verifikasi & Jadwal Sewa</span>
+            </span>
+            <span id="badge-pending-count" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900">0</span>
+          </button>
+
+          <button type="button" data-admin-tab="sarpras" onclick="switchAdminTab('sarpras')" class="admin-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <i class="fa-solid fa-campground w-4 text-rimba-700"></i>
+            <span>Kelola Fasilitas & Tarif</span>
+          </button>
+
+          <button type="button" data-admin-tab="reports" onclick="switchAdminTab('reports')" class="admin-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <i class="fa-solid fa-file-invoice-dollar w-4 text-emerald-700"></i>
+            <span>Laporan & Rekap Sewa</span>
+          </button>
+
+          <button type="button" data-admin-tab="settings" onclick="switchAdminTab('settings')" class="admin-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <i class="fa-solid fa-gear w-4 text-slate-600"></i>
+            <span>Pengaturan & Server GAS</span>
+          </button>
+
+          <div class="pt-3 mt-2 border-t border-slate-100">
+            <button type="button" onclick="switchPublicSection('beranda')" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              <i class="fa-solid fa-globe w-4"></i>
+              <span>Lihat Halaman Publik</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Main Workspace Content (9 Cols) -->
+        <div class="lg:col-span-9 space-y-6">
+          <!-- Rendered dynamically by renderAdminWorkspace() -->
+          <div id="admin-tab-content"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+<!-- --------- akhir bagian kesebelas --------- -->
+
+<!-- --------- bagian kedua belas --------- -->
+  <!-- MODAL DETAIL BOOKING, PREVIEW SURAT PERMOHONAN PDF, BUKTI BAYAR & CETAK SIPB/INVOICE -->
+  <div id="booking-detail-modal" class="fixed inset-0 z-[9990] bg-slate-950/65 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full my-8 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-rimba-950 text-white flex items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-tunas-300">Detail Reservasi & Verifikasi Dokumen</span>
+          <h3 id="modal-booking-title" class="font-display text-lg font-extrabold">Kode Booking: -</h3>
+        </div>
+        <button type="button" onclick="closeBookingDetailModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup Modal">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-booking-body" class="p-6 space-y-6 max-h-[78vh] overflow-y-auto text-sm">
+        <!-- Rendered dynamically via openBookingDetailModal(bookingId) -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div id="modal-booking-footer" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="closeBookingDetailModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer">
+          Tutup Jendela
+        </button>
+        <div id="modal-booking-actions" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU DOKUMEN PDF (SURAT PERMOHONAN / DRAFT PDF) -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-[9995] bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i class="fa-solid fa-file-pdf text-rose-400 text-lg shrink-0"></i>
+          <h4 id="pdf-modal-title" class="font-display font-bold text-sm truncate">Pratinjau Dokumen PDF</h4>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="pdf-modal-download-link" href="#" download="surat-permohonan.pdf" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-download"></i>
+            <span>Download PDF</span>
+          </a>
+          <button type="button" onclick="closePdfPreviewModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-800 p-2 sm:p-4 min-h-[420px]">
+        <iframe id="pdf-preview-iframe" src="" class="w-full h-[68vh] rounded-xl bg-white border-0" title="Pratinjau Dokumen PDF"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA CETAK RESMI (INVOICE / SURAT IZIN PENGGUNAAN BUPER / REKAP LAPORAN) -->
+  <div id="printable-document-container" class="hidden">
+    <div id="printable-document-area" class="max-w-4xl mx-auto bg-white text-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200">
+      <!-- Rendered dynamically before window.print() -->
+    </div>
+  </div>
+
+  <!-- Footer Section -->
+  <footer class="bg-rimba-950 text-emerald-100/85 border-t border-rimba-800 pt-12 pb-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-rimba-800/80 text-xs">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5 text-white">
+            <div class="w-9 h-9 rounded-xl bg-rimba-800 border border-rimba-700 flex items-center justify-center text-tunas-300">
+              <i class="fa-solid fa-campground"></i>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-sm">BUPER KITRI BAKTI</div>
+              <div class="text-[11px] text-emerald-300/80">Curug • Kabupaten Tangerang</div>
+            </div>
+          </div>
+          <p class="text-emerald-100/75 leading-relaxed">
+            Kawasan bumi perkemahan dan pusat kegiatan pendidikan, latihan, kepramukaan, serta kegiatan komunitas dan instansi di Kabupaten Tangerang.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-display font-bold text-white text-sm">Navigasi Cepat</h4>
+          <ul class="space-y-1.5">
+            <li><a href="#fasilitas" onclick="switchPublicSection('fasilitas')" class="hover:text-tunas-300 transition">Katalog Fasilitas & Tarif</a></li>
+            <li><a href="#kalender" onclick="switchPublicSection('kalender')" class="hover:text-tunas-300 transition">Kalender Ketersediaan</a></li>
+            <li><a href="#pengajuan-sewa" onclick="switchPublicSection('pengajuan-sewa')" class="hover:text-tunas-300 transition">Formulir Ajukan Sewa</a></li>
+            <li><a href="#cek-status" onclick="switchPublicSection('cek-status')" class="hover:text-tunas-300 transition">Cek Status Booking</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-display font-bold text-white text-sm">Kategori Layanan</h4>
+          <ul class="space-y-1.5 text-emerald-100/75">
+            <li>Perkemahan Gugus Depan & Kwartir</li>
+            <li>Latihan Dasar, Diklat & Outbound</li>
+            <li>Aula / Pendopo & Lapangan Upacara</li>
+            <li>Wisma / Penginapan & Sarpras Tambahan</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-display font-bold text-white text-sm">Informasi Pengelola</h4>
+          <p class="text-emerald-100/75 leading-relaxed">
+            Kecamatan Curug, Kabupaten Tangerang, Banten.<br />
+            Layanan administrasi & verifikasi jadwal melalui sistem digital dan sekretariat pengelola.
+          </p>
+          <button type="button" onclick="togglePortalView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rimba-800 hover:bg-rimba-700 text-white font-bold text-xs transition cursor-pointer">
+            <i class="fa-solid fa-user-shield text-tunas-300"></i>
+            <span>Akses Portal Admin / Sarpras</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-emerald-200/70">
+        <div>&copy; <span id="footer-year">2026</span> Pengelola Bumi Perkemahan Kitri Bakti – Curug, Kabupaten Tangerang.</div>
+        <div>Sistem Informasi & Reservasi Penyewaan Buper Kitri Bakti</div>
+      </div>
+    </div>
+  </footer>
+<!-- --------- akhir bagian kedua belas --------- -->
+
+<!-- --------- bagian ketiga belas --------- -->
+<script>
+/* --------- bagian ketiga belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - KONFIGURASI, STATE & SINKRONISASI GOOGLE APPS SCRIPT
+ * =========================================================================
+ */
+
+const CONFIG = {
+  // Ganti URL di bawah dengan Web App URL hasil deploy Google Apps Script Anda
+  SCRIPT_URL: "",
+  STORAGE_KEY: "buper_kitri_bakti_curug_v1",
+  SESSION_KEY: "buper_kitri_bakti_session_v1",
+  MAX_PDF_BYTES: 3 * 1024 * 1024, // Batas aman 3 MB untuk pengiriman Base64 ke Apps Script / Drive
+  DEFAULT_ADMIN_WA: "6281200000000",
+  DEFAULT_ADMIN_WA_LABEL: "+62 812-0000-0000 (Admin Buper Kitri Bakti)"
+};
+
+const DEFAULT_FACILITIES = [
+  {
+    id: "FAC-KAV-PUTRA",
+    code: "KAV-PA",
+    name: "Kavling Tapak Kemah Putra (Blok A)",
+    category: "Kavling Kemah",
+    unitLabel: "kavling / malam",
+    capacity: "± 80–120 peserta / kavling",
+    tariffPramuka: 150000,
+    tariffUmum: 300000,
+    status: "Aktif",
+    description: "Area perkemahan teduh di bawah pepohonan rindang dengan akses air bersih, MCK bersama, dan jalur penerangan lingkungan.",
+    imageUrl: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-KAV-PUTRI",
+    code: "KAV-PI",
+    name: "Kavling Tapak Kemah Putri (Blok B)",
+    category: "Kavling Kemah",
+    unitLabel: "kavling / malam",
+    capacity: "± 80–120 peserta / kavling",
+    tariffPramuka: 150000,
+    tariffUmum: 300000,
+    status: "Aktif",
+    description: "Zona tapak kemah khusus putri yang tertata rapi, aman, dan berdekatan dengan fasilitas sanitasi serta pos pengawasan.",
+    imageUrl: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-AULA-UTAMA",
+    code: "AUL-01",
+    name: "Aula Utama / Pendopo Kitri Bakti",
+    category: "Aula & Pendopo",
+    unitLabel: "hari / sesi",
+    capacity: "± 250–350 orang",
+    tariffPramuka: 750000,
+    tariffUmum: 1500000,
+    status: "Aktif",
+    description: "Ruang pertemuan semi-terbuka/aula luas untuk pembukaan kegiatan, seminar, diklat, rapat kerja, maupun malam keakraban.",
+    imageUrl: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-LAP-UTAMA",
+    code: "LAP-01",
+    name: "Lapangan Utama / Lapangan Upacara",
+    category: "Lapangan Utama",
+    unitLabel: "hari",
+    capacity: "± 1.500+ peserta",
+    tariffPramuka: 600000,
+    tariffUmum: 1250000,
+    status: "Aktif",
+    description: "Lapangan terbuka luas dan rata untuk apel besar, upacara pembukaan/penutupan, permainan ketangkasan, dan outbound massal.",
+    imageUrl: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-WISMA-01",
+    code: "WSM-01",
+    name: "Wisma / Asrama Penginapan Pembina & Tamu",
+    category: "Wisma & Penginapan",
+    unitLabel: "kamar / malam",
+    capacity: "4–6 orang / kamar",
+    tariffPramuka: 250000,
+    tariffUmum: 450000,
+    status: "Aktif",
+    description: "Kamar penginapan nyaman bagi pembina pendamping, pelatih, narasumber, atau tamu instansi yang menghendaki hunian kamar.",
+    imageUrl: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-ADD-SOUND",
+    code: "ADD-SND",
+    name: "Paket Sound System & Mic Lapangan",
+    category: "Perlengkapan Tambahan",
+    unitLabel: "paket / hari",
+    capacity: "1 set lengkap (2 speaker + 2 mic)",
+    tariffPramuka: 200000,
+    tariffUmum: 350000,
+    status: "Aktif",
+    description: "Dukungan pengeras suara portabel/lapangan untuk upacara, briefing peserta, maupun kegiatan aula dan lapangan.",
+    imageUrl: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-ADD-KAYU",
+    code: "ADD-API",
+    name: "Paket Kayu Bakar & Perlengkapan Api Unggun",
+    category: "Perlengkapan Tambahan",
+    unitLabel: "paket",
+    capacity: "1 ikat besar + titik aman",
+    tariffPramuka: 125000,
+    tariffUmum: 200000,
+    status: "Aktif",
+    description: "Paket kayu bakar siap pakai untuk kegiatan malam api unggun dengan pendampingan keamanan area dari petugas.",
+    imageUrl: "https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=900&q=75"
+  },
+  {
+    id: "FAC-ADD-TENDA",
+    code: "ADD-TND",
+    name: "Sewa Tenda Dome / Tenda Regu Tambahan",
+    category: "Perlengkapan Tambahan",
+    unitLabel: "unit / malam",
+    capacity: "4–6 orang / tenda",
+    tariffPramuka: 75000,
+    tariffUmum: 125000,
+    status: "Aktif",
+    description: "Tenda tambahan bagi regu atau peserta yang membutuhkan unit kemah siap pasang di area Buper Kitri Bakti.",
+    imageUrl: "https://images.unsplash.com/photo-1487730116645-74489c95b41b?auto=format&fit=crop&w=900&q=75"
+  }
+];
+
+const DEFAULT_USERS = [
+  {
+    id: "USR-ADMIN-01",
+    username: "admin",
+    passwordHash: "kitribakti2026",
+    name: "Admin Pengelola Buper Kitri Bakti",
+    role: "Admin",
+    unit: "Sekretariat Buper Kitri Bakti Curug"
+  },
+  {
+    id: "USR-SARPRAS-01",
+    username: "sarpras",
+    passwordHash: "lapangan2026",
+    name: "Petugas Lapangan & Sarpras Curug",
+    role: "Sarpras",
+    unit: "Bidang Sarana, Kavling & Keamanan"
+  }
+];
+
+const DEFAULT_SETTINGS = {
+  buperName: "Bumi Perkemahan Kitri Bakti – Curug, Kabupaten Tangerang",
+  adminWaNumber: CONFIG.DEFAULT_ADMIN_WA,
+  adminWaLabel: CONFIG.DEFAULT_ADMIN_WA_LABEL,
+  bankInfo: "Bank BJB / Bank Daerah – a.n. Pengelola Buper Kitri Bakti Curug (Dikonfirmasi Admin saat Invoice)"
+};
+
+function getInitialSeedBookings() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return [
+    {
+      id: "BK-SEED-001",
+      kodeBooking: `KB-${y}-001`,
+      createdAt: new Date().toISOString(),
+      namaPj: "Kak Raka Pratama",
+      jabatan: "Pembina Gugus Depan",
+      instansi: "Gudep 04.011–04.012 SMPN Curug",
+      kategoriPenyewa: "Pramuka / Pelajar",
+      whatsapp: "081288990011",
+      email: "gudep.curug@example.org",
+      alamat: "Kecamatan Curug, Kabupaten Tangerang",
+      namaKegiatan: "Latihan Dasar Kepemimpinan & Perkemahan Sabtu Minggu",
+      tanggalMasuk: `${y}-${m}-12`,
+      tanggalKeluar: `${y}-${m}-14`,
+      durasiHari: 3,
+      durasiMalam: 2,
+      jumlahPeserta: 90,
+      catatan: "Mohon disiapkan kavling berdekatan dengan akses air bersih.",
+      items: [
+        {
+          facilityId: "FAC-KAV-PUTRA",
+          name: "Kavling Tapak Kemah Putra (Blok A)",
+          unitLabel: "kavling / malam",
+          qty: 1,
+          unitPrice: 150000,
+          multiplierType: "night",
+          subtotal: 300000
+        },
+        {
+          facilityId: "FAC-KAV-PUTRI",
+          name: "Kavling Tapak Kemah Putri (Blok B)",
+          unitLabel: "kavling / malam",
+          qty: 1,
+          unitPrice: 150000,
+          multiplierType: "night",
+          subtotal: 300000
+        }
+      ],
+      totalEstimasi: 600000,
+      statusApproval: "Disetujui",
+      statusPembayaran: "Lunas",
+      catatanAdmin: "Jadwal terverifikasi dan SIPB telah diterbitkan.",
+      suratPermohonan: {
+        fileName: "Surat_Permohonan_Persami_Curug.pdf",
+        fileSize: 148200,
+        mimeType: "application/pdf",
+        base64Data: "",
+        driveUrl: ""
+      },
+      buktiPembayaran: {
+        fileName: "",
+        base64Data: "",
+        driveUrl: ""
+      }
+    },
+    {
+      id: "BK-SEED-002",
+      kodeBooking: `KB-${y}-002`,
+      createdAt: new Date().toISOString(),
+      namaPj: "Bapak Dimas Wijaya",
+      jabatan: "Koordinator Acara",
+      instansi: "CV Nusantara Kreatif Tangerang",
+      kategoriPenyewa: "Umum / Instansi",
+      whatsapp: "085677889922",
+      email: "dimas@nusantarakreatif.id",
+      alamat: "Kelapa Dua, Kabupaten Tangerang",
+      namaKegiatan: "Family Gathering & Outbound Tahunan",
+      tanggalMasuk: `${y}-${m}-20`,
+      tanggalKeluar: `${y}-${m}-21`,
+      durasiHari: 2,
+      durasiMalam: 1,
+      jumlahPeserta: 120,
+      catatan: "Membutuhkan area lapangan dan aula untuk pembukaan.",
+      items: [
+        {
+          facilityId: "FAC-LAP-UTAMA",
+          name: "Lapangan Utama / Lapangan Upacara",
+          unitLabel: "hari",
+          qty: 1,
+          unitPrice: 1250000,
+          multiplierType: "day",
+          subtotal: 2500000
+        },
+        {
+          facilityId: "FAC-AULA-UTAMA",
+          name: "Aula Utama / Pendopo Kitri Bakti",
+          unitLabel: "hari / sesi",
+          qty: 1,
+          unitPrice: 1500000,
+          multiplierType: "day",
+          subtotal: 3000000
+        }
+      ],
+      totalEstimasi: 5500000,
+      statusApproval: "Menunggu Verifikasi",
+      statusPembayaran: "Belum Bayar",
+      catatanAdmin: "Menunggu pengecekan surat permohonan dan ketersediaan aula.",
+      suratPermohonan: {
+        fileName: "Permohonan_Sewa_Buper_Nusantara.pdf",
+        fileSize: 215400,
+        mimeType: "application/pdf",
+        base64Data: "",
+        driveUrl: ""
+      },
+      buktiPembayaran: {
+        fileName: "",
+        base64Data: "",
+        driveUrl: ""
+      }
+    }
+  ];
+}
+
+// State Aplikasi Global
+const appState = {
+  scriptUrl: CONFIG.SCRIPT_URL,
+  facilities: [],
+  bookings: [],
+  users: [],
+  settings: { ...DEFAULT_SETTINGS },
+  session: null,
+  // UI States
+  catalogTariffMode: "pramuka", // "pramuka" | "umum"
+  catalogCategory: "ALL",
+  calendarYear: new Date().getFullYear(),
+  calendarMonth: new Date().getMonth(), // 0-11
+  selectedCalendarDate: null,
+  currentBookingStep: 1,
+  draftPdfFile: null, // { fileName, fileSize, mimeType, base64Data, dataUrl }
+  adminActiveTab: "dashboard",
+  adminBookingFilter: "ALL",
+  adminBookingSearch: "",
+  lastSyncAt: null
+};
+/* --------- akhir bagian ketiga belas --------- */
+</script>
+<!-- --------- akhir bagian ketiga belas --------- -->
+
+<!-- --------- bagian keempat belas --------- -->
+<script>
+/* --------- bagian keempat belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - STORAGE, GOOGLE APPS SCRIPT API & HELPER UTILS
+ * =========================================================================
+ */
+
+function formatRupiah(amount) {
+  const num = Number(amount) || 0;
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(num);
+}
+
+function formatDateIndo(dateStr) {
+  if (!dateStr) return "-";
+  const parts = String(dateStr).split("-");
+  if (parts.length !== 3) return dateStr;
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function toIsoDateStr(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function showLoading(title = "Menyinkronkan Data...", desc = "Mohon tunggu sebentar.") {
+  const overlay = document.getElementById("global-loading-overlay");
+  const tEl = document.getElementById("global-loading-title");
+  const dEl = document.getElementById("global-loading-desc");
+  if (tEl) tEl.textContent = title;
+  if (dEl) dEl.textContent = desc;
+  if (overlay) {
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
+  }
+}
+
+function hideLoading() {
+  const overlay = document.getElementById("global-loading-overlay");
+  if (overlay) {
+    overlay.classList.add("hidden");
+    overlay.classList.remove("flex");
+  }
+}
+
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+
+  const styles = {
+    success: { bg: "bg-emerald-900 border-emerald-700 text-white", icon: "fa-circle-check text-emerald-300" },
+    error: { bg: "bg-rose-900 border-rose-700 text-white", icon: "fa-circle-xmark text-rose-300" },
+    warning: { bg: "bg-amber-900 border-amber-700 text-white", icon: "fa-triangle-exclamation text-tunas-300" },
+    info: { bg: "bg-slate-900 border-slate-700 text-white", icon: "fa-circle-info text-sky-300" }
+  };
+  const st = styles[type] || styles.info;
+
+  const toast = document.createElement("div");
+  toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium ${st.bg}`;
+  toast.innerHTML = `
+    <i class="fa-solid ${st.icon} text-base mt-0.5 shrink-0"></i>
+    <div class="flex-1 leading-relaxed">${escapeHtml(message)}</div>
+  `;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(8px)";
+    toast.style.transition = "all 0.25s ease";
+    setTimeout(() => toast.remove(), 260);
+  }, 3600);
+}
+
+function setSyncBadgeStatus(text, isOnline = true) {
+  const badge = document.getElementById("live-sync-indicator");
+  if (!badge) return;
+  badge.innerHTML = `
+    <span class="w-2 h-2 rounded-full ${isOnline ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}"></span>
+    <span>${escapeHtml(text)}</span>
+  `;
+}
+
+function persistLocalState() {
+  try {
+    // Hindari menyimpan base64 PDF berukuran sangat besar ke localStorage agar tidak memicu QuotaExceededError
+    const compactBookings = (appState.bookings || []).map((b) => {
+      const cloned = { ...b };
+      if (cloned.suratPermohonan && cloned.suratPermohonan.base64Data && cloned.suratPermohonan.base64Data.length > 250000) {
+        cloned.suratPermohonan = {
+          ...cloned.suratPermohonan,
+          base64Data: cloned.suratPermohonan.driveUrl ? "" : cloned.suratPermohonan.base64Data
+        };
+      }
+      return cloned;
+    });
+
+    const payload = {
+      scriptUrl: appState.scriptUrl,
+      facilities: appState.facilities,
+      bookings: compactBookings,
+      users: appState.users,
+      settings: appState.settings,
+      lastSyncAt: appState.lastSyncAt
+    };
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(payload));
+  } catch (err) {
+    console.warn("localStorage warning:", err);
+    try {
+      // Fallback darurat: bersihkan base64 dari booking jika kuota penuh
+      const minimalBookings = (appState.bookings || []).map((b) => ({
+        ...b,
+        suratPermohonan: b.suratPermohonan ? {
+          fileName: b.suratPermohonan.fileName || "",
+          fileSize: b.suratPermohonan.fileSize || 0,
+          mimeType: b.suratPermohonan.mimeType || "application/pdf",
+          base64Data: "",
+          driveUrl: b.suratPermohonan.driveUrl || ""
+        } : null
+      }));
+      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({
+        scriptUrl: appState.scriptUrl,
+        facilities: appState.facilities,
+        bookings: minimalBookings,
+        users: appState.users,
+        settings: appState.settings,
+        lastSyncAt: appState.lastSyncAt
+      }));
+    } catch (_) {}
+  }
+}
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+    if (!raw) {
+      appState.facilities = [...DEFAULT_FACILITIES];
+      appState.bookings = getInitialSeedBookings();
+      appState.users = [...DEFAULT_USERS];
+      appState.settings = { ...DEFAULT_SETTINGS };
+      persistLocalState();
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    appState.scriptUrl = parsed.scriptUrl || CONFIG.SCRIPT_URL || "";
+    appState.facilities = Array.isArray(parsed.facilities) && parsed.facilities.length ? parsed.facilities : [...DEFAULT_FACILITIES];
+    appState.bookings = Array.isArray(parsed.bookings) ? parsed.bookings : getInitialSeedBookings();
+    appState.users = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : [...DEFAULT_USERS];
+    appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+    appState.lastSyncAt = parsed.lastSyncAt || null;
+  } catch (err) {
+    console.error("Gagal memuat state lokal:", err);
+    appState.facilities = [...DEFAULT_FACILITIES];
+    appState.bookings = getInitialSeedBookings();
+    appState.users = [...DEFAULT_USERS];
+    appState.settings = { ...DEFAULT_SETTINGS };
+  }
+
+  try {
+    const sessRaw = sessionStorage.getItem(CONFIG.SESSION_KEY);
+    if (sessRaw) {
+      appState.session = JSON.parse(sessRaw);
+    }
+  } catch (_) {}
+}
+
+/**
+ * Fetch data dari Google Apps Script (doGet)
+ */
+async function fetchDataFromServer() {
+  const url = (appState.scriptUrl || "").trim();
+  if (!url) {
+    setSyncBadgeStatus("Mode Lokal / Belum Set GAS URL", false);
+    return null;
+  }
+  const sep = url.includes("?") ? "&" : "?";
+  const endpoint = `${url}${sep}action=get_all&_t=${Date.now()}`;
+  const res = await fetch(endpoint, { method: "GET" });
+  if (!res.ok) throw new Error(`HTTP ${res.status} saat mengambil data dari Google Apps Script`);
+  return await res.json();
+}
+
+/**
+ * Kirim mutasi data ke Google Apps Script (doPost: upsert | delete | sync_all)
+ */
+async function postDataToServer(action, entity, payload) {
+  const url = (appState.scriptUrl || "").trim();
+  if (!url) {
+    return { ok: false, localOnly: true, message: "Disimpan secara lokal (SCRIPT_URL belum dikonfigurasi)." };
+  }
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action,
+      entity,
+      data: payload,
+      timestamp: new Date().toISOString()
+    })
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} saat mengirim data (${action}) ke Google Apps Script`);
+  return await res.json();
+}
+
+async function syncAllFromServer(showSpinner = false) {
+  if (!appState.scriptUrl) {
+    setSyncBadgeStatus("Mode Lokal Aktif", false);
+    refreshAllViews();
+    if (showSpinner) showToast("Menampilkan data lokal. Atur URL Google Apps Script di menu Pengaturan untuk sinkronisasi cloud.", "info");
+    return;
+  }
+
+  if (showSpinner) showLoading("Sinkronisasi Server...", "Mengambil data terbaru dari Google Sheets Buper Kitri Bakti.");
+  try {
+    const data = await fetchDataFromServer();
+    if (data && (data.ok || data.bookings || data.facilities)) {
+      if (Array.isArray(data.facilities) && data.facilities.length) appState.facilities = data.facilities;
+      if (Array.isArray(data.bookings)) appState.bookings = data.bookings;
+      if (Array.isArray(data.users) && data.users.length) appState.users = data.users;
+      if (data.settings && typeof data.settings === "object") {
+        appState.settings = { ...appState.settings, ...data.settings };
+      }
+      appState.lastSyncAt = new Date().toISOString();
+      persistLocalState();
+      setSyncBadgeStatus("Tersinkronisasi GAS", true);
+      if (showSpinner) showToast("Data berhasil disinkronkan dengan Google Sheets.", "success");
+    } else {
+      setSyncBadgeStatus("Terhubung GAS", true);
+    }
+  } catch (err) {
+    console.error("Sync error:", err);
+    setSyncBadgeStatus("Fallback Lokal", false);
+    if (showSpinner) showToast("Gagal terhubung ke server GAS, menggunakan data lokal yang tersimpan.", "warning");
+  } finally {
+    refreshAllViews();
+    if (showSpinner) hideLoading();
+  }
+}
+/* --------- akhir bagian keempat belas --------- */
+</script>
+<!-- --------- akhir bagian keempat belas --------- -->
+
+<!-- --------- bagian kelima belas --------- -->
+<script>
+/* --------- bagian kelima belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - KATALOG FASILITAS & KALENDER KETERSEDIAAN
+ * =========================================================================
+ */
+
+function setCatalogTariffMode(mode) {
+  appState.catalogTariffMode = mode === "umum" ? "umum" : "pramuka";
+  const btnPramuka = document.getElementById("btn-tariff-pramuka");
+  const btnUmum = document.getElementById("btn-tariff-umum");
+
+  if (btnPramuka && btnUmum) {
+    if (appState.catalogTariffMode === "pramuka") {
+      btnPramuka.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-rimba-800 text-white shadow-xs transition cursor-pointer";
+      btnUmum.className = "px-3.5 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition cursor-pointer";
+    } else {
+      btnUmum.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-rimba-800 text-white shadow-xs transition cursor-pointer";
+      btnPramuka.className = "px-3.5 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition cursor-pointer";
+    }
+  }
+
+  renderFacilityCatalog();
+}
+
+function filterCatalogCategory(category) {
+  appState.catalogCategory = category || "ALL";
+  document.querySelectorAll(".catalog-tab-btn").forEach((btn) => {
+    const isSelected = btn.getAttribute("data-cat") === appState.catalogCategory;
+    btn.className = isSelected
+      ? "catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-rimba-800 text-white whitespace-nowrap transition cursor-pointer"
+      : "catalog-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-rimba-800 whitespace-nowrap transition cursor-pointer";
+  });
+  renderFacilityCatalog();
+}
+
+function renderFacilityCatalog() {
+  const grid = document.getElementById("catalog-cards-grid");
+  if (!grid) return;
+
+  const isUmum = appState.catalogTariffMode === "umum";
+  const filtered = appState.facilities.filter((f) => {
+    if (appState.catalogCategory === "ALL") return true;
+    return f.category === appState.catalogCategory;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
+        Belum ada data fasilitas untuk kategori ini.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((fac) => {
+    const price = isUmum ? Number(fac.tariffUmum || 0) : Number(fac.tariffPramuka || 0);
+    const tierLabel = isUmum ? "Umum / Instansi" : "Pramuka / Pelajar";
+    const isMaint = fac.status !== "Aktif";
+
+    return `
+      <article class="bg-white rounded-2xl border border-slate-200/90 shadow-card card-hover overflow-hidden flex flex-col">
+        <div class="relative h-44 bg-slate-200 overflow-hidden">
+          <img src="${escapeHtml(fac.imageUrl || "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=75")}" alt="${escapeHtml(fac.name)}" loading="lazy" class="w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-xs text-white text-[11px] font-bold">
+              ${escapeHtml(fac.category)}
+            </span>
+          </div>
+          <div class="absolute top-3 right-3">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isMaint ? "bg-amber-500 text-slate-950" : "bg-emerald-600 text-white"}">
+              ${escapeHtml(fac.status || "Aktif")}
+            </span>
+          </div>
+        </div>
+
+        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold text-rimba-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-users"></i>
+              <span>Kapasitas: ${escapeHtml(fac.capacity || "-")}</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-lg leading-snug">
+              ${escapeHtml(fac.name)}
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ${escapeHtml(fac.description || "")}
+            </p>
+          </div>
+
+          <div class="pt-3.5 border-t border-slate-100 flex items-end justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">Tarif ${escapeHtml(tierLabel)}</div>
+              <div class="font-display font-extrabold text-lg text-rimba-800">
+                ${formatRupiah(price)} <span class="text-xs font-medium text-slate-500">/ ${escapeHtml(fac.unitLabel || "unit")}</span>
+              </div>
+            </div>
+
+            <button type="button" ${isMaint ? "disabled" : ""} onclick="selectFacilityAndBook('${escapeHtml(fac.id)}')" class="px-3.5 py-2.5 rounded-xl text-xs font-bold transition shrink-0 ${isMaint ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-rimba-700 hover:bg-rimba-800 text-white cursor-pointer"}">
+              ${isMaint ? "Maintenance" : "Pilih Sewa"}
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function selectFacilityAndBook(facilityId) {
+  const targetMode = appState.catalogTariffMode === "umum" ? "Umum / Instansi" : "Pramuka / Pelajar";
+  const katSelect = document.getElementById("bk-kategori");
+  if (katSelect) {
+    katSelect.value = targetMode;
+  }
+
+  switchPublicSection("pengajuan-sewa");
+  goToBookingStep(2);
+
+  setTimeout(() => {
+    const qtyInput = document.getElementById(`bk-qty-${facilityId}`);
+    if (qtyInput && Number(qtyInput.value || 0) < 1) {
+      qtyInput.value = "1";
+    }
+    recalculateBookingEstimate();
+    if (qtyInput) {
+      qtyInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, 120);
+}
+
+/**
+ * Kalender Ketersediaan Real-Time
+ */
+function populateCalendarFacilityFilter() {
+  const select = document.getElementById("calendar-facility-filter");
+  if (!select) return;
+  const currentVal = select.value || "ALL";
+  const options = [`<option value="ALL">Semua Area & Kavling</option>`];
+  appState.facilities.forEach((f) => {
+    options.push(`<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`);
+  });
+  select.innerHTML = options.join("");
+  if ([...select.options].some((o) => o.value === currentVal)) {
+    select.value = currentVal;
+  }
+}
+
+function changeCalendarMonth(delta) {
+  const d = new Date(appState.calendarYear, appState.calendarMonth + delta, 1);
+  appState.calendarYear = d.getFullYear();
+  appState.calendarMonth = d.getMonth();
+  renderAvailabilityCalendar();
+}
+
+function getBookingsOnDate(dateStr, facilityFilter = "ALL") {
+  return (appState.bookings || []).filter((b) => {
+    if (!b || b.statusApproval === "Ditolak") return false;
+    if (!b.tanggalMasuk || !b.tanggalKeluar) return false;
+    const withinRange = dateStr >= b.tanggalMasuk && dateStr <= b.tanggalKeluar;
+    if (!withinRange) return false;
+    if (facilityFilter === "ALL") return true;
+    return Array.isArray(b.items) && b.items.some((it) => it.facilityId === facilityFilter);
+  });
+}
+
+function renderAvailabilityCalendar() {
+  const grid = document.getElementById("availability-calendar-grid");
+  const labelEl = document.getElementById("calendar-month-label");
+  const filterSelect = document.getElementById("calendar-facility-filter");
+  if (!grid || !labelEl) return;
+
+  const year = appState.calendarYear;
+  const month = appState.calendarMonth;
+  const facFilter = filterSelect ? filterSelect.value : "ALL";
+
+  const monthDate = new Date(year, month, 1);
+  labelEl.textContent = monthDate.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+
+  const firstDayWeekday = monthDate.getDay(); // 0 = Minggu
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayIso = toIsoDateStr(new Date());
+
+  let cellsHtml = "";
+  for (let i = 0; i < firstDayWeekday; i++) {
+    cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/60 border border-transparent"></div>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const matching = getBookingsOnDate(iso, facFilter);
+    const hasApproved = matching.some((b) => b.statusApproval === "Disetujui");
+    const hasPending = matching.some((b) => b.statusApproval !== "Disetujui");
+
+    let cellTone = "bg-emerald-50/70 hover:bg-emerald-100/80 border-emerald-200 text-slate-800";
+    let statusDot = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`;
+    let statusText = "Tersedia";
+
+    if (hasApproved) {
+      cellTone = "bg-rose-50 hover:bg-rose-100/80 border-rose-300 text-rose-950";
+      statusDot = `<span class="w-2 h-2 rounded-full bg-rose-600"></span>`;
+      statusText = `${matching.length} Agenda`;
+    } else if (hasPending) {
+      cellTone = "bg-amber-50 hover:bg-amber-100/80 border-amber-300 text-amber-950";
+      statusDot = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>`;
+      statusText = "Pending";
+    }
+
+    const isSelected = appState.selectedCalendarDate === iso;
+    const isToday = iso === todayIso;
+
+    cellsHtml += `
+      <button type="button" onclick="selectCalendarDate('${iso}')" class="h-16 sm:h-20 rounded-xl border p-1.5 sm:p-2 flex flex-col justify-between text-left transition cursor-pointer ${cellTone} ${isSelected ? "ring-2 ring-rimba-700 border-rimba-700" : ""}">
+        <div class="flex items-center justify-between w-full">
+          <span class="font-display font-bold text-xs sm:text-sm ${isToday ? "px-1.5 py-0.5 rounded-md bg-rimba-800 text-white" : ""}">${day}</span>
+          ${statusDot}
+        </div>
+        <div class="text-[10px] font-semibold truncate w-full opacity-90">
+          ${escapeHtml(statusText)}
+        </div>
+      </button>
+    `;
+  }
+
+  grid.innerHTML = cellsHtml;
+
+  if (!appState.selectedCalendarDate) {
+    selectCalendarDate(todayIso);
+  } else {
+    renderSelectedDateDetail(appState.selectedCalendarDate);
+  }
+}
+
+function selectCalendarDate(isoDate) {
+  appState.selectedCalendarDate = isoDate;
+  renderAvailabilityCalendar();
+  renderSelectedDateDetail(isoDate);
+}
+
+function renderSelectedDateDetail(isoDate) {
+  const titleEl = document.getElementById("selected-date-title");
+  const badgeEl = document.getElementById("selected-date-badge");
+  const eventsEl = document.getElementById("selected-date-events");
+  if (!titleEl || !badgeEl || !eventsEl) return;
+
+  titleEl.textContent = formatDateIndo(isoDate);
+  const filterSelect = document.getElementById("calendar-facility-filter");
+  const facFilter = filterSelect ? filterSelect.value : "ALL";
+  const events = getBookingsOnDate(isoDate, facFilter);
+
+  if (!events.length) {
+    badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-rimba-800 border border-emerald-200";
+    badgeEl.textContent = "Tersedia";
+    eventsEl.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-emerald-950 space-y-1">
+        <div class="font-bold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Tanggal Relatif Tersedia</div>
+        <p class="text-[11px] text-emerald-900/80">Belum ada jadwal kegiatan tercatat pada tanggal ini. Anda dapat langsung menggunakan tanggal ini untuk pengajuan sewa.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const hasApproved = events.some((e) => e.statusApproval === "Disetujui");
+  badgeEl.className = hasApproved
+    ? "px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-900 border border-rose-300"
+    : "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 border border-amber-300";
+  badgeEl.textContent = hasApproved ? "Terbooking" : "Menunggu Verifikasi";
+
+  eventsEl.innerHTML = events.map((ev) => {
+    const areaNames = (ev.items || []).map((i) => i.name).join(", ") || "Area Buper";
+    return `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-900">${escapeHtml(ev.namaKegiatan)}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ev.statusApproval === "Disetujui" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900"}">
+            ${escapeHtml(ev.statusApproval)}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-600">${escapeHtml(ev.instansi)} (${formatDateIndo(ev.tanggalMasuk)} – ${formatDateIndo(ev.tanggalKeluar)})</div>
+        <div class="text-[11px] text-rimba-800 font-medium">Area: ${escapeHtml(areaNames)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function applySelectedDateToBooking() {
+  const chosen = appState.selectedCalendarDate || toIsoDateStr(new Date());
+  const masukEl = document.getElementById("bk-tgl-masuk");
+  const keluarEl = document.getElementById("bk-tgl-keluar");
+  if (masukEl) masukEl.value = chosen;
+  if (keluarEl) {
+    const d = new Date(chosen + "T00:00:00");
+    d.setDate(d.getDate() + 1);
+    keluarEl.value = toIsoDateStr(d);
+  }
+  recalculateBookingEstimate();
+  switchPublicSection("pengajuan-sewa");
+  goToBookingStep(2);
+  showToast(`Tanggal check-in diatur ke ${formatDateIndo(chosen)}.`, "info");
+}
+
+function quickCheckAvailability() {
+  const dateInput = document.getElementById("quick-check-date");
+  const resultBox = document.getElementById("quick-check-result");
+  if (!dateInput || !resultBox) return;
+
+  const val = dateInput.value;
+  if (!val) {
+    showToast("Silakan pilih tanggal terlebih dahulu.", "warning");
+    return;
+  }
+
+  const hits = getBookingsOnDate(val, "ALL");
+  resultBox.classList.remove("hidden");
+
+  if (!hits.length) {
+    resultBox.className = "text-xs rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-950";
+    resultBox.innerHTML = `<strong>${formatDateIndo(val)}: Tersedia.</strong> Belum ada pengajuan bentrok pada tanggal ini.`;
+  } else {
+    resultBox.className = "text-xs rounded-xl p-3 border bg-amber-50 border-amber-300 text-amber-950";
+    resultBox.innerHTML = `<strong>${formatDateIndo(val)}: Terdapat ${hits.length} agenda tercatat.</strong> Silakan periksa detail area di Kalender Jadwal atau konsultasikan dengan Admin.`;
+  }
+}
+/* --------- akhir bagian kelima belas --------- */
+</script>
+<!-- --------- akhir bagian kelima belas --------- -->
+
+<!-- --------- bagian keenam belas --------- -->
+<script>
+/* --------- bagian keenam belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - WIZARD PENGAJUAN SEWA, KALKULATOR & PDF UPLOAD
+ * =========================================================================
+ */
+
+function goToBookingStep(stepNum) {
+  const target = Math.min(Math.max(Number(stepNum) || 1, 1), 3);
+  appState.currentBookingStep = target;
+
+  [1, 2, 3].forEach((s) => {
+    const panel = document.getElementById(`booking-step-${s}`);
+    const tab = document.getElementById(`step-tab-${s}`);
+    if (panel) {
+      if (s === target) panel.classList.remove("hidden");
+      else panel.classList.add("hidden");
+    }
+    if (tab) {
+      const badge = tab.querySelector("span");
+      if (s === target) {
+        tab.className = "flex items-center gap-2.5 p-3 sm:p-3.5 rounded-xl border-2 border-rimba-700 bg-emerald-50/70 text-left transition cursor-pointer";
+        if (badge) badge.className = "w-7 h-7 rounded-lg bg-rimba-700 text-white font-display font-bold text-xs flex items-center justify-center shrink-0";
+      } else {
+        tab.className = "flex items-center gap-2.5 p-3 sm:p-3.5 rounded-xl border border-slate-200 bg-white text-left transition cursor-pointer";
+        if (badge) badge.className = "w-7 h-7 rounded-lg bg-slate-200 text-slate-700 font-display font-bold text-xs flex items-center justify-center shrink-0";
+      }
+    }
+  });
+
+  if (target === 2) {
+    renderBookingFacilitySelector();
+    recalculateBookingEstimate();
+  }
+}
+
+function getDurationMetrics(startStr, endStr) {
+  if (!startStr || !endStr) {
+    return { days: 1, nights: 1, valid: true };
+  }
+  const s = new Date(startStr + "T00:00:00");
+  const e = new Date(endStr + "T00:00:00");
+  if (isNaN(s.getTime()) || isNaN(e.getTime())) {
+    return { days: 1, nights: 1, valid: true };
+  }
+  if (e < s) {
+    return { days: 1, nights: 0, valid: false };
+  }
+  const diffDays = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
+  const days = Math.max(1, diffDays + 1);
+  const nights = Math.max(1, diffDays === 0 ? 1 : diffDays);
+  return { days, nights, valid: true };
+}
+
+function getFacilityMultiplierType(unitLabel = "") {
+  const lbl = String(unitLabel).toLowerCase();
+  if (lbl.includes("malam")) return "night";
+  if (lbl.includes("hari")) return "day";
+  return "flat";
+}
+
+function renderBookingFacilitySelector() {
+  const container = document.getElementById("booking-facility-selector");
+  if (!container) return;
+
+  const katEl = document.getElementById("bk-kategori");
+  const isUmum = katEl ? katEl.value === "Umum / Instansi" : false;
+
+  // Pertahankan nilai qty yang sudah diinput user sebelumnya bila ada
+  const existingQtyMap = {};
+  container.querySelectorAll("input[data-facility-qty]").forEach((inp) => {
+    existingQtyMap[inp.getAttribute("data-facility-id")] = inp.value;
+  });
+
+  container.innerHTML = appState.facilities.map((fac) => {
+    const isMaint = fac.status !== "Aktif";
+    const unitPrice = isUmum ? Number(fac.tariffUmum || 0) : Number(fac.tariffPramuka || 0);
+    const savedQty = existingQtyMap[fac.id] !== undefined ? existingQtyMap[fac.id] : "0";
+    const checked = Number(savedQty) > 0;
+
+    return `
+      <div class="p-3.5 rounded-xl border ${checked ? "border-rimba-600 bg-emerald-50/40" : "border-slate-200 bg-white"} flex items-center justify-between gap-3 transition">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(fac.category)}</span>
+            ${isMaint ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Maintenance</span>` : ""}
+          </div>
+          <div class="font-bold text-slate-900 text-xs sm:text-sm truncate mt-1">${escapeHtml(fac.name)}</div>
+          <div class="text-[11px] font-semibold text-rimba-700 mt-0.5">
+            ${formatRupiah(unitPrice)} <span class="text-slate-500 font-normal">/ ${escapeHtml(fac.unitLabel || "unit")}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <label for="bk-qty-${escapeHtml(fac.id)}" class="text-[11px] font-semibold text-slate-500">Jml:</label>
+          <input
+            id="bk-qty-${escapeHtml(fac.id)}"
+            data-facility-qty="1"
+            data-facility-id="${escapeHtml(fac.id)}"
+            type="number"
+            min="0"
+            max="100"
+            value="${escapeHtml(savedQty)}"
+            ${isMaint ? "disabled" : ""}
+            oninput="recalculateBookingEstimate()"
+            class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-center text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rimba-600 disabled:bg-slate-100 disabled:text-slate-400"
+          />
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function collectSelectedBookingItems() {
+  const katEl = document.getElementById("bk-kategori");
+  const isUmum = katEl ? katEl.value === "Umum / Instansi" : false;
+
+  const masukEl = document.getElementById("bk-tgl-masuk");
+  const keluarEl = document.getElementById("bk-tgl-keluar");
+  const dur = getDurationMetrics(masukEl ? masukEl.value : "", keluarEl ? keluarEl.value : "");
+
+  const items = [];
+  document.querySelectorAll("input[data-facility-qty]").forEach((inp) => {
+    const qty = Math.max(0, parseInt(inp.value, 10) || 0);
+    if (qty <= 0) return;
+    const facId = inp.getAttribute("data-facility-id");
+    const fac = appState.facilities.find((f) => f.id === facId);
+    if (!fac || fac.status !== "Aktif") return;
+
+    const unitPrice = isUmum ? Number(fac.tariffUmum || 0) : Number(fac.tariffPramuka || 0);
+    const multType = getFacilityMultiplierType(fac.unitLabel);
+    const timeFactor = multType === "night" ? dur.nights : multType === "day" ? dur.days : 1;
+    const subtotal = qty * unitPrice * timeFactor;
+
+    items.push({
+      facilityId: fac.id,
+      name: fac.name,
+      unitLabel: fac.unitLabel || "unit",
+      qty,
+      unitPrice,
+      multiplierType: multType,
+      timeFactor,
+      subtotal
+    });
+  });
+
+  return { items, duration: dur };
+}
+
+function recalculateBookingEstimate() {
+  const katEl = document.getElementById("bk-kategori");
+  const masukEl = document.getElementById("bk-tgl-masuk");
+  const keluarEl = document.getElementById("bk-tgl-keluar");
+  const pesertaEl = document.getElementById("bk-jumlah-peserta");
+
+  const katVal = katEl ? katEl.value : "Pramuka / Pelajar";
+  const pesertaVal = Math.max(1, parseInt(pesertaEl ? pesertaEl.value : "50", 10) || 1);
+
+  if (masukEl && keluarEl && masukEl.value && keluarEl.value && keluarEl.value < masukEl.value) {
+    keluarEl.value = masukEl.value;
+    showToast("Tanggal check-out disesuaikan agar tidak lebih awal dari tanggal check-in.", "warning");
+  }
+
+  const { items, duration } = collectSelectedBookingItems();
+
+  const durText = `${duration.days} Hari / ${duration.nights} Malam`;
+  const durPill = document.getElementById("booking-duration-pill");
+  const calcKat = document.getElementById("calc-kategori-label");
+  const calcDur = document.getElementById("calc-durasi-label");
+  const calcPes = document.getElementById("calc-peserta-label");
+  const calcItems = document.getElementById("calc-selected-items");
+  const calcTotal = document.getElementById("calc-grand-total");
+
+  if (durPill) durPill.textContent = `Durasi: ${durText}`;
+  if (calcKat) calcKat.textContent = katVal;
+  if (calcDur) calcDur.textContent = durText;
+  if (calcPes) calcPes.textContent = `${pesertaVal} Orang`;
+
+  // Periksa potensi bentrok tanggal
+  const conflictBox = document.getElementById("booking-conflict-alert");
+  const conflictText = document.getElementById("booking-conflict-text");
+  if (conflictBox && conflictText && masukEl && keluarEl && masukEl.value && keluarEl.value) {
+    const selectedIds = new Set(items.map((i) => i.facilityId));
+    const conflicts = (appState.bookings || []).filter((b) => {
+      if (!b || b.statusApproval === "Ditolak") return false;
+      const overlap = !(keluarEl.value < b.tanggalMasuk || masukEl.value > b.tanggalKeluar);
+      if (!overlap) return false;
+      if (!selectedIds.size) return true;
+      return (b.items || []).some((it) => selectedIds.has(it.facilityId));
+    });
+
+    if (conflicts.length) {
+      conflictBox.classList.remove("hidden");
+      conflictText.textContent = `Perhatian: terdapat ${conflicts.length} jadwal lain (${conflicts.map((c) => c.kodeBooking).join(", ")}) pada rentang tanggal ini.`;
+    } else {
+      conflictBox.classList.add("hidden");
+    }
+  }
+
+  if (!calcItems || !calcTotal) return;
+
+  if (!items.length) {
+    calcItems.innerHTML = `<p class="text-slate-400 italic">Belum ada area atau fasilitas yang dipilih.</p>`;
+    calcTotal.textContent = formatRupiah(0);
+    return;
+  }
+
+  let grandTotal = 0;
+  calcItems.innerHTML = items.map((it) => {
+    grandTotal += it.subtotal;
+    const factorDesc = it.timeFactor > 1 ? ` × ${it.timeFactor} ${it.multiplierType === "night" ? "mlm" : "hr"}` : "";
+    return `
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 last:border-0 last:pb-0">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div>
+          <div class="text-[11px] text-slate-500">${it.qty} × ${formatRupiah(it.unitPrice)}${factorDesc}</div>
+        </div>
+        <div class="font-bold text-slate-900 shrink-0">${formatRupiah(it.subtotal)}</div>
+      </div>
+    `;
+  }).join("");
+
+  calcTotal.textContent = formatRupiah(grandTotal);
+}
+
+/**
+ * Upload & Pratinjau Surat Permohonan PDF (Konversi Base64)
+ */
+function handleBookingPdfUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  if (!isPdf) {
+    showToast("File wajib berformat PDF (.pdf).", "error");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > CONFIG.MAX_PDF_BYTES) {
+    showToast("Ukuran file PDF melebihi batas 3 MB. Silakan kompres PDF terlebih dahulu.", "error");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const dataUrl = String(e.target.result || "");
+    const base64Part = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+
+    appState.draftPdfFile = {
+      fileName: file.name,
+      fileSize: file.size,
+      mimeType: "application/pdf",
+      base64Data: base64Part,
+      dataUrl
+    };
+
+    const box = document.getElementById("bk-pdf-preview-box");
+    const nameEl = document.getElementById("bk-pdf-filename");
+    const sizeEl = document.getElementById("bk-pdf-filesize");
+    if (box) box.classList.remove("hidden");
+    if (nameEl) nameEl.textContent = file.name;
+    if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB • Siap dikirim`;
+
+    showToast(`Surat Permohonan "${file.name}" berhasil dimuat.`, "success");
+  };
+  reader.onerror = function () {
+    showToast("Gagal membaca file PDF. Silakan coba lagi.", "error");
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearUploadedPdfDraft() {
+  appState.draftPdfFile = null;
+  const fileInp = document.getElementById("bk-surat-pdf");
+  const box = document.getElementById("bk-pdf-preview-box");
+  if (fileInp) fileInp.value = "";
+  if (box) box.classList.add("hidden");
+}
+
+function previewUploadedPdfDraft() {
+  if (!appState.draftPdfFile || !appState.draftPdfFile.dataUrl) {
+    showToast("Belum ada file PDF yang diunggah.", "warning");
+    return;
+  }
+  openPdfPreviewModal(
+    appState.draftPdfFile.fileName,
+    appState.draftPdfFile.dataUrl
+  );
+}
+/* --------- akhir bagian keenam belas --------- */
+</script>
+<!-- --------- akhir bagian keenam belas --------- -->
+
+<!-- --------- bagian ketujuh belas --------- -->
+<script>
+/* --------- bagian ketujuh belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - SUBMIT BOOKING, CEK STATUS & MODAL DOKUMEN PDF
+ * =========================================================================
+ */
+
+function generateBookingCode() {
+  const year = new Date().getFullYear();
+  const prefix = `KB-${year}-`;
+  let maxNum = 0;
+
+  (appState.bookings || []).forEach((b) => {
+    const code = String(b.kodeBooking || "");
+    if (code.startsWith(prefix)) {
+      const n = parseInt(code.replace(prefix, ""), 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+  });
+
+  const nextNum = String(maxNum + 1).padStart(3, "0");
+  return `${prefix}${nextNum}`;
+}
+
+async function submitBookingForm(event) {
+  event.preventDefault();
+
+  const namaPj = (document.getElementById("bk-nama-pj")?.value || "").trim();
+  const jabatan = (document.getElementById("bk-jabatan")?.value || "").trim();
+  const instansi = (document.getElementById("bk-instansi")?.value || "").trim();
+  const kategoriPenyewa = document.getElementById("bk-kategori")?.value || "Pramuka / Pelajar";
+  const whatsapp = (document.getElementById("bk-wa")?.value || "").trim();
+  const email = (document.getElementById("bk-email")?.value || "").trim();
+  const alamat = (document.getElementById("bk-alamat")?.value || "").trim();
+
+  const namaKegiatan = (document.getElementById("bk-nama-kegiatan")?.value || "").trim();
+  const tanggalMasuk = document.getElementById("bk-tgl-masuk")?.value || "";
+  const tanggalKeluar = document.getElementById("bk-tgl-keluar")?.value || "";
+  const jumlahPeserta = Math.max(1, parseInt(document.getElementById("bk-jumlah-peserta")?.value || "1", 10) || 1);
+  const catatan = (document.getElementById("bk-catatan-khusus")?.value || "").trim();
+  const agreed = document.getElementById("bk-agree-rules")?.checked;
+
+  if (!namaPj || !jabatan || !instansi || !whatsapp || !alamat) {
+    showToast("Harap lengkapi seluruh data penanggung jawab pada Langkah 1.", "warning");
+    goToBookingStep(1);
+    return;
+  }
+
+  if (!namaKegiatan || !tanggalMasuk || !tanggalKeluar) {
+    showToast("Harap lengkapi nama kegiatan serta tanggal check-in dan check-out pada Langkah 2.", "warning");
+    goToBookingStep(2);
+    return;
+  }
+
+  const { items, duration } = collectSelectedBookingItems();
+  if (!duration.valid || tanggalKeluar < tanggalMasuk) {
+    showToast("Tanggal check-out tidak boleh lebih awal dari tanggal check-in.", "error");
+    goToBookingStep(2);
+    return;
+  }
+
+  if (!items.length) {
+    showToast("Pilih minimal 1 area kavling, gedung, lapangan, atau fasilitas pendukung dengan jumlah > 0.", "warning");
+    goToBookingStep(2);
+    return;
+  }
+
+  if (!appState.draftPdfFile || !appState.draftPdfFile.base64Data) {
+    showToast("Wajib mengunggah file Surat Permohonan berformat PDF sebelum mengirim pengajuan.", "warning");
+    goToBookingStep(3);
+    return;
+  }
+
+  if (!agreed) {
+    showToast("Centang persetujuan kepatuhan Tata Tertib & SOP Buper Kitri Bakti terlebih dahulu.", "warning");
+    return;
+  }
+
+  const totalEstimasi = items.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+  const kodeBooking = generateBookingCode();
+  const newBooking = {
+    id: `BK-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    kodeBooking,
+    createdAt: new Date().toISOString(),
+    namaPj,
+    jabatan,
+    instansi,
+    kategoriPenyewa,
+    whatsapp,
+    email,
+    alamat,
+    namaKegiatan,
+    tanggalMasuk,
+    tanggalKeluar,
+    durasiHari: duration.days,
+    durasiMalam: duration.nights,
+    jumlahPeserta,
+    catatan,
+    items,
+    totalEstimasi,
+    statusApproval: "Menunggu Verifikasi",
+    statusPembayaran: "Belum Bayar",
+    catatanAdmin: "",
+    suratPermohonan: {
+      fileName: appState.draftPdfFile.fileName,
+      fileSize: appState.draftPdfFile.fileSize,
+      mimeType: "application/pdf",
+      base64Data: appState.draftPdfFile.base64Data,
+      driveUrl: ""
+    },
+    buktiPembayaran: {
+      fileName: "",
+      base64Data: "",
+      driveUrl: ""
+    }
+  };
+
+  showLoading("Mengirim Pengajuan Sewa...", "Menyimpan data booking & Surat Permohonan (PDF) ke sistem.");
+  try {
+    const serverResp = await postDataToServer("upsert", "bookings", newBooking);
+    if (serverResp && serverResp.driveUrl) {
+      newBooking.suratPermohonan.driveUrl = serverResp.driveUrl;
+    }
+
+    appState.bookings.unshift(newBooking);
+    persistLocalState();
+
+    // Reset form & draft PDF
+    document.getElementById("booking-wizard-form")?.reset();
+    clearUploadedPdfDraft();
+    goToBookingStep(1);
+    recalculateBookingEstimate();
+    refreshAllViews();
+
+    // Arahkan ke bagian Cek Status Booking dan tampilkan hasil kode booking baru
+    const searchInp = document.getElementById("track-search-input");
+    if (searchInp) searchInp.value = kodeBooking;
+    switchPublicSection("cek-status");
+    renderBookingSearchResults(kodeBooking);
+
+    showToast(`Pengajuan berhasil dikirim! Kode Booking Anda: ${kodeBooking}`, "success");
+  } catch (err) {
+    console.error("Submit booking error:", err);
+    appState.bookings.unshift(newBooking);
+    persistLocalState();
+    refreshAllViews();
+    showToast(`Tersimpan lokal dengan Kode ${kodeBooking}. Sinkronisasi server akan dicoba ulang.`, "warning");
+  } finally {
+    hideLoading();
+  }
+}
+
+function quickTrackBooking() {
+  const inp = document.getElementById("quick-kode-input");
+  const code = (inp?.value || "").trim();
+  if (!code) {
+    showToast("Masukkan Kode Booking terlebih dahulu.", "warning");
+    return;
+  }
+  const mainInp = document.getElementById("track-search-input");
+  if (mainInp) mainInp.value = code;
+  switchPublicSection("cek-status");
+  renderBookingSearchResults(code);
+}
+
+function searchBookingStatus() {
+  const inp = document.getElementById("track-search-input");
+  const query = (inp?.value || "").trim();
+  renderBookingSearchResults(query);
+}
+
+function getApprovalBadgeClass(status) {
+  if (status === "Disetujui") return "bg-emerald-100 text-emerald-900 border-emerald-300";
+  if (status === "Ditolak") return "bg-rose-100 text-rose-900 border-rose-300";
+  return "bg-amber-100 text-amber-950 border-amber-300";
+}
+
+function getPaymentBadgeClass(status) {
+  if (status === "Lunas") return "bg-emerald-600 text-white";
+  if (status === "DP / Sebagian") return "bg-sky-600 text-white";
+  return "bg-slate-200 text-slate-800";
+}
+
+function buildWhatsAppConfirmationUrl(booking) {
+  const cleanWa = String(appState.settings.adminWaNumber || CONFIG.DEFAULT_ADMIN_WA).replace(/\D/g, "");
+  const msg = [
+    `Halo Admin Buper Kitri Bakti Curug, saya ingin mengonfirmasi pengajuan penyewaan:`,
+    `• Kode Booking: *${booking.kodeBooking}*`,
+    `• Kegiatan: *${booking.namaKegiatan}*`,
+    `• Instansi/Gudep: ${booking.instansi}`,
+    `• Jadwal: ${formatDateIndo(booking.tanggalMasuk)} s.d. ${formatDateIndo(booking.tanggalKeluar)}`,
+    `• Estimasi Biaya: ${formatRupiah(booking.totalEstimasi)}`,
+    `• Status Saat Ini: ${booking.statusApproval}`
+  ].join("\n");
+  return `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderBookingSearchResults(query = "") {
+  const box = document.getElementById("track-booking-result");
+  if (!box) return;
+
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) {
+    box.innerHTML = `
+      <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+        Masukkan Kode Booking atau nomor WhatsApp untuk menampilkan detail status pengajuan penyewaan Anda.
+      </div>
+    `;
+    return;
+  }
+
+  const normQ = q.replace(/\D/g, "");
+  const matches = (appState.bookings || []).filter((b) => {
+    const byCode = String(b.kodeBooking || "").toLowerCase().includes(q);
+    const byEvent = String(b.namaKegiatan || "").toLowerCase().includes(q);
+    const byInst = String(b.instansi || "").toLowerCase().includes(q);
+    const cleanPhone = String(b.whatsapp || "").replace(/\D/g, "");
+    const byWa = normQ.length >= 4 && cleanPhone.includes(normQ);
+    return byCode || byEvent || byInst || byWa;
+  });
+
+  if (!matches.length) {
+    box.innerHTML = `
+      <div class="bg-white rounded-2xl border border-rose-200 p-8 text-center space-y-2">
+        <div class="text-rose-700 font-bold text-sm"><i class="fa-solid fa-circle-exclamation mr-1"></i>Data Booking Tidak Ditemukan</div>
+        <p class="text-xs text-slate-500">Periksa kembali penulisan Kode Booking (contoh: KB-2026-001) atau nomor WhatsApp yang didaftarkan.</p>
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = matches.map((b) => {
+    const areaList = (b.items || []).map((i) => `${i.name} (${i.qty}x)`).join(", ");
+    const waUrl = buildWhatsAppConfirmationUrl(b);
+    const canPrintSipb = b.statusApproval === "Disetujui";
+
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-rimba-950 text-tunas-300">${escapeHtml(b.kodeBooking)}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${getApprovalBadgeClass(b.statusApproval)}">${escapeHtml(b.statusApproval)}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getPaymentBadgeClass(b.statusPembayaran)}">${escapeHtml(b.statusPembayaran)}</span>
+            </div>
+            <h3 class="font-display font-extrabold text-lg text-slate-900 pt-1">${escapeHtml(b.namaKegiatan)}</h3>
+            <p class="text-xs text-slate-600">${escapeHtml(b.instansi)} • PJ: <strong>${escapeHtml(b.namaPj)}</strong> (${escapeHtml(b.jabatan)})</p>
+          </div>
+
+          <div class="text-left sm:text-right">
+            <div class="text-[11px] text-slate-500">Estimasi Total Sewa</div>
+            <div class="font-display font-extrabold text-xl text-rimba-800">${formatRupiah(b.totalEstimasi)}</div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+          <div>
+            <span class="text-slate-500 block">Jadwal Pelaksanaan</span>
+            <strong class="text-slate-900">${formatDateIndo(b.tanggalMasuk)} – ${formatDateIndo(b.tanggalKeluar)}</strong>
+            <span class="text-slate-500 block text-[11px]">(${b.durasiHari || 1} Hari / ${b.durasiMalam || 1} Malam • ${b.jumlahPeserta} Peserta)</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Area & Fasilitas Disewa</span>
+            <strong class="text-slate-900">${escapeHtml(areaList || "-")}</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Catatan Pengelola</span>
+            <strong class="text-slate-800">${escapeHtml(b.catatanAdmin || "Sedang dalam antrean verifikasi Admin Buper.")}</strong>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openBookingDetailModal('${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-eye"></i>
+              <span>Detail & Surat PDF</span>
+            </button>
+
+            <button type="button" onclick="printBookingDocument('${escapeHtml(b.id)}', 'invoice')" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-file-invoice"></i>
+              <span>Cetak Invoice</span>
+            </button>
+
+            <button type="button" ${canPrintSipb ? "" : "disabled"} onclick="printBookingDocument('${escapeHtml(b.id)}', 'sipb')" class="px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${canPrintSipb ? "bg-rimba-700 hover:bg-rimba-800 text-white cursor-pointer" : "bg-slate-200 text-slate-400 cursor-not-allowed"}" title="${canPrintSipb ? "Cetak Surat Izin Penggunaan Buper" : "SIPB tersedia setelah booking disetujui Admin"}">
+              <i class="fa-solid fa-print"></i>
+              <span>Cetak SIPB</span>
+            </button>
+          </div>
+
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Konfirmasi via WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/**
+ * Modal Pratinjau PDF & Modal Detail Booking
+ */
+function openPdfPreviewModal(title, sourceUrlOrBase64) {
+  const modal = document.getElementById("pdf-preview-modal");
+  const titleEl = document.getElementById("pdf-modal-title");
+  const iframe = document.getElementById("pdf-preview-iframe");
+  const dlLink = document.getElementById("pdf-modal-download-link");
+  if (!modal || !iframe) return;
+
+  let resolvedSrc = sourceUrlOrBase64 || "";
+  if (resolvedSrc && !resolvedSrc.startsWith("data:") && !resolvedSrc.startsWith("http") && !resolvedSrc.startsWith("blob:")) {
+    resolvedSrc = `data:application/pdf;base64,${resolvedSrc}`;
+  }
+
+  if (titleEl) titleEl.textContent = title || "Pratinjau Dokumen PDF";
+  iframe.src = resolvedSrc;
+  if (dlLink) {
+    dlLink.href = resolvedSrc || "#";
+    dlLink.download = (title || "surat-permohonan").endsWith(".pdf") ? title : `${title || "surat-permohonan"}.pdf`;
+  }
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closePdfPreviewModal() {
+  const modal = document.getElementById("pdf-preview-modal");
+  const iframe = document.getElementById("pdf-preview-iframe");
+  if (iframe) iframe.src = "";
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+}
+
+function getBookingPdfUrl(booking) {
+  const sp = booking?.suratPermohonan || {};
+  if (sp.driveUrl) return sp.driveUrl;
+  if (sp.base64Data) {
+    return sp.base64Data.startsWith("data:")
+      ? sp.base64Data
+      : `data:application/pdf;base64,${sp.base64Data}`;
+  }
+  return "";
+}
+
+function downloadBookingPdf(bookingId) {
+  const b = (appState.bookings || []).find((x) => x.id === bookingId);
+  if (!b) return;
+  const pdfUrl = getBookingPdfUrl(b);
+  const fileName = b.suratPermohonan?.fileName || `Surat_Permohonan_${b.kodeBooking}.pdf`;
+
+  if (!pdfUrl) {
+    showToast("File PDF belum tersedia atau hanya berupa data contoh awal.", "warning");
+    return;
+  }
+
+  const a = document.createElement("a");
+  a.href = pdfUrl;
+  a.download = fileName.toLowerCase().endsWith(".pdf") ? fileName : `${fileName}.pdf`;
+  a.target = "_blank";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function openBookingDetailModal(bookingId) {
+  const b = (appState.bookings || []).find((x) => x.id === bookingId);
+  if (!b) return;
+
+  const modal = document.getElementById("booking-detail-modal");
+  const titleEl = document.getElementById("modal-booking-title");
+  const bodyEl = document.getElementById("modal-booking-body");
+  const actionsEl = document.getElementById("modal-booking-actions");
+  if (!modal || !bodyEl || !actionsEl) return;
+
+  const isAdminLoggedIn = Boolean(appState.session && appState.session.role === "Admin");
+  const pdfUrl = getBookingPdfUrl(b);
+  const pdfName = b.suratPermohonan?.fileName || `Surat_Permohonan_${b.kodeBooking}.pdf`;
+
+  if (titleEl) {
+    titleEl.textContent = `Kode Booking: ${b.kodeBooking} — ${b.namaKegiatan}`;
+  }
+
+  const itemsRows = (b.items || []).map((it) => `
+    <tr class="border-b border-slate-100">
+      <td class="py-2 pr-3 font-medium text-slate-800">${escapeHtml(it.name)}</td>
+      <td class="py-2 px-2 text-center">${it.qty} ${escapeHtml(it.unitLabel || "")}</td>
+      <td class="py-2 px-2 text-right">${formatRupiah(it.unitPrice)}</td>
+      <td class="py-2 pl-2 text-right font-bold text-slate-900">${formatRupiah(it.subtotal)}</td>
+    </tr>
+  `).join("");
+
+  bodyEl.innerHTML = `
+    <div class="grid sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+      <div class="space-y-1 text-xs">
+        <div class="font-bold uppercase text-slate-400 text-[10px]">Informasi Pemesan</div>
+        <div><strong>Penanggung Jawab:</strong> ${escapeHtml(b.namaPj)} (${escapeHtml(b.jabatan)})</div>
+        <div><strong>Asal Instansi/Gudep:</strong> ${escapeHtml(b.instansi)}</div>
+        <div><strong>Kategori Tarif:</strong> ${escapeHtml(b.kategoriPenyewa)}</div>
+        <div><strong>WhatsApp / Email:</strong> ${escapeHtml(b.whatsapp)} ${b.email ? `• ${escapeHtml(b.email)}` : ""}</div>
+        <div><strong>Alamat:</strong> ${escapeHtml(b.alamat)}</div>
+      </div>
+      <div class="space-y-1 text-xs">
+        <div class="font-bold uppercase text-slate-400 text-[10px]">Jadwal & Status</div>
+        <div><strong>Kegiatan:</strong> ${escapeHtml(b.namaKegiatan)}</div>
+        <div><strong>Tanggal:</strong> ${formatDateIndo(b.tanggalMasuk)} s.d. ${formatDateIndo(b.tanggalKeluar)} (${b.durasiHari || 1} hr / ${b.durasiMalam || 1} mlm)</div>
+        <div><strong>Jumlah Peserta:</strong> ${b.jumlahPeserta} Orang</div>
+        <div><strong>Status Persetujuan:</strong> <span class="px-2 py-0.5 rounded-full font-bold border ${getApprovalBadgeClass(b.statusApproval)}">${escapeHtml(b.statusApproval)}</span></div>
+        <div><strong>Status Pembayaran:</strong> <span class="px-2 py-0.5 rounded-full font-bold ${getPaymentBadgeClass(b.statusPembayaran)}">${escapeHtml(b.statusPembayaran)}</span></div>
+      </div>
+    </div>
+
+    <!-- Rincian Biaya -->
+    <div class="space-y-2">
+      <div class="font-bold text-xs uppercase tracking-wider text-slate-500">Rincian Area & Fasilitas Disewa</div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-700 font-bold">
+            <tr>
+              <th class="py-2.5 px-3">Fasilitas / Area</th>
+              <th class="py-2.5 px-2 text-center">Jumlah</th>
+              <th class="py-2.5 px-2 text-right">Tarif Satuan</th>
+              <th class="py-2.5 px-3 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>${itemsRows}</tbody>
+          <tfoot class="bg-emerald-50/70 font-extrabold text-slate-900">
+            <tr>
+              <td colspan="3" class="py-2.5 px-3 text-right">Total Estimasi Biaya Sewa</td>
+              <td class="py-2.5 px-3 text-right text-rimba-800 text-sm">${formatRupiah(b.totalEstimasi)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel Dokumen Surat Permohonan (PDF) -->
+    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-file-pdf"></i>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-900">Dokumen Surat Permohonan (PDF)</div>
+          <div class="text-xs text-slate-600">${escapeHtml(pdfName)}</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openPdfPreviewModal('${escapeHtml(pdfName)}', '${escapeHtml(pdfUrl)}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-100 text-rimba-900 border border-emerald-300 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-eye mr-1"></i>Lihat PDF
+        </button>
+        <button type="button" onclick="downloadBookingPdf('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-lg bg-rimba-700 hover:bg-rimba-800 text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-download mr-1"></i>Download PDF
+        </button>
+      </div>
+    </div>
+
+    ${isAdminLoggedIn ? `
+      <!-- Kontrol Admin: Catatan, Status Pembayaran & Persetujuan -->
+      <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 space-y-3">
+        <div class="font-bold text-xs uppercase tracking-wider text-amber-950">Tindakan Verifikasi Admin Pengelola</div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-admin-pay-status" class="block text-xs font-bold text-slate-700 mb-1">Status Pembayaran</label>
+            <select id="modal-admin-pay-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="Belum Bayar" ${b.statusPembayaran === "Belum Bayar" ? "selected" : ""}>Belum Bayar</option>
+              <option value="DP / Sebagian" ${b.statusPembayaran === "DP / Sebagian" ? "selected" : ""}>DP / Sebagian</option>
+              <option value="Lunas" ${b.statusPembayaran === "Lunas" ? "selected" : ""}>Lunas</option>
+            </select>
+          </div>
+          <div>
+            <label for="modal-admin-note" class="block text-xs font-bold text-slate-700 mb-1">Catatan Verifikasi / SIPB</label>
+            <input id="modal-admin-note" type="text" value="${escapeHtml(b.catatanAdmin || "")}" placeholder="Catatan untuk penyewa / petugas..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+          </div>
+        </div>
+      </div>
+    ` : ""}
+  `;
+
+  actionsEl.innerHTML = `
+    <button type="button" onclick="printBookingDocument('${escapeHtml(b.id)}', 'invoice')" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer">
+      <i class="fa-solid fa-file-invoice mr-1"></i>Cetak Invoice
+    </button>
+    ${b.statusApproval === "Disetujui" ? `
+      <button type="button" onclick="printBookingDocument('${escapeHtml(b.id)}', 'sipb')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+        <i class="fa-solid fa-print mr-1"></i>Cetak SIPB
+      </button>
+    ` : ""}
+    ${isAdminLoggedIn ? `
+      <button type="button" onclick="updateBookingDecision('${escapeHtml(b.id)}', 'Ditolak')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
+        <i class="fa-solid fa-ban mr-1"></i>Tolak
+      </button>
+      <button type="button" onclick="updateBookingDecision('${escapeHtml(b.id)}', 'Disetujui')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+        <i class="fa-solid fa-circle-check mr-1"></i>Setujui Booking
+      </button>
+    ` : ""}
+  `;
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeBookingDetailModal() {
+  const modal = document.getElementById("booking-detail-modal");
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+}
+/* --------- akhir bagian ketujuh belas --------- */
+</script>
+<!-- --------- akhir bagian ketujuh belas --------- -->
+
+<!-- --------- bagian kedelapan belas --------- -->
+<script>
+/* --------- bagian kedelapan belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - PORTAL PENGELOLA, VERIFIKASI & KELOLA SARPRAS
+ * =========================================================================
+ */
+
+function fillDemoLogin(username, password) {
+  const uInp = document.getElementById("login-username");
+  const pInp = document.getElementById("login-password");
+  if (uInp) uInp.value = username;
+  if (pInp) pInp.value = password;
+}
+
+function handlePortalLogin(event) {
+  event.preventDefault();
+  const username = (document.getElementById("login-username")?.value || "").trim().toLowerCase();
+  const password = document.getElementById("login-password")?.value || "";
+
+  const foundUser = (appState.users || []).find(
+    (u) => String(u.username || "").toLowerCase() === username && String(u.passwordHash || "") === password
+  );
+
+  if (!foundUser) {
+    showToast("Username atau kata sandi pengelola tidak sesuai.", "error");
+    return;
+  }
+
+  appState.session = {
+    id: foundUser.id,
+    username: foundUser.username,
+    name: foundUser.name,
+    role: foundUser.role,
+    unit: foundUser.unit,
+    loginAt: new Date().toISOString()
+  };
+
+  try {
+    sessionStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(appState.session));
+  } catch (_) {}
+
+  document.getElementById("portal-login-form")?.reset();
+  syncSessionHeaderUI();
+  renderAdminWorkspace();
+  showToast(`Selamat datang, ${foundUser.name} (${foundUser.role}).`, "success");
+}
+
+function logoutSession() {
+  appState.session = null;
+  try {
+    sessionStorage.removeItem(CONFIG.SESSION_KEY);
+  } catch (_) {}
+  syncSessionHeaderUI();
+  switchPublicSection("beranda");
+  showToast("Anda telah keluar dari sesi pengelola.", "info");
+}
+
+function syncSessionHeaderUI() {
+  const badge = document.getElementById("active-session-badge");
+  const label = document.getElementById("active-session-label");
+  const btnLogout = document.getElementById("btn-logout-session");
+  const btnPortalText = document.getElementById("btn-portal-text");
+
+  const loginScreen = document.getElementById("portal-login-screen");
+  const workspaceScreen = document.getElementById("portal-workspace");
+  const roleBadge = document.getElementById("workspace-role-badge");
+  const userNameEl = document.getElementById("workspace-user-name");
+
+  if (appState.session) {
+    if (badge) {
+      badge.classList.remove("hidden");
+      badge.classList.add("inline-flex");
+    }
+    if (label) label.textContent = `${appState.session.name} (${appState.session.role})`;
+    if (btnLogout) {
+      btnLogout.classList.remove("hidden");
+      btnLogout.classList.add("inline-flex");
+    }
+    if (btnPortalText) btnPortalText.textContent = "Dashboard";
+
+    if (loginScreen) loginScreen.classList.add("hidden");
+    if (workspaceScreen) workspaceScreen.classList.remove("hidden");
+    if (roleBadge) roleBadge.textContent = `ROLE: ${String(appState.session.role || "ADMIN").toUpperCase()}`;
+    if (userNameEl) userNameEl.textContent = appState.session.name || "Pengelola";
+  } else {
+    if (badge) {
+      badge.classList.add("hidden");
+      badge.classList.remove("inline-flex");
+    }
+    if (btnLogout) {
+      btnLogout.classList.add("hidden");
+      btnLogout.classList.remove("inline-flex");
+    }
+    if (btnPortalText) btnPortalText.textContent = "Login Pengelola";
+
+    if (loginScreen) loginScreen.classList.remove("hidden");
+    if (workspaceScreen) workspaceScreen.classList.add("hidden");
+  }
+}
+
+function switchAdminTab(tabName) {
+  appState.adminActiveTab = tabName || "dashboard";
+  document.querySelectorAll(".admin-nav-btn").forEach((btn) => {
+    const isAct = btn.getAttribute("data-admin-tab") === appState.adminActiveTab;
+    btn.className = isAct
+      ? "admin-nav-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-rimba-900 transition cursor-pointer"
+      : "admin-nav-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer";
+  });
+  renderAdminWorkspace();
+}
+
+function renderAdminWorkspace() {
+  if (!appState.session) {
+    syncSessionHeaderUI();
+    return;
+  }
+
+  const container = document.getElementById("admin-tab-content");
+  if (!container) return;
+
+  const pendingCount = (appState.bookings || []).filter((b) => b.statusApproval === "Menunggu Verifikasi").length;
+  const pendingBadge = document.getElementById("badge-pending-count");
+  if (pendingBadge) pendingBadge.textContent = String(pendingCount);
+
+  if (appState.adminActiveTab === "dashboard") {
+    container.innerHTML = buildAdminDashboardHtml();
+  } else if (appState.adminActiveTab === "bookings") {
+    container.innerHTML = buildAdminBookingsHtml();
+  } else if (appState.adminActiveTab === "sarpras") {
+    container.innerHTML = buildAdminSarprasHtml();
+  } else if (appState.adminActiveTab === "reports") {
+    container.innerHTML = buildAdminReportsHtml();
+  } else if (appState.adminActiveTab === "settings") {
+    container.innerHTML = buildAdminSettingsHtml();
+  }
+}
+
+function buildAdminDashboardHtml() {
+  const bookings = appState.bookings || [];
+  const totalPengajuan = bookings.length;
+  const pendingCount = bookings.filter((b) => b.statusApproval === "Menunggu Verifikasi").length;
+  const approvedCount = bookings.filter((b) => b.statusApproval === "Disetujui").length;
+  const totalPendapatan = bookings
+    .filter((b) => b.statusApproval !== "Ditolak" && b.statusPembayaran === "Lunas")
+    .reduce((acc, b) => acc + (Number(b.totalEstimasi) || 0), 0);
+
+  const recentRows = bookings.slice(0, 6).map((b) => `
+    <tr class="border-b border-slate-100 hover:bg-slate-50/70">
+      <td class="py-3 px-3 font-mono font-bold text-xs text-rimba-900">${escapeHtml(b.kodeBooking)}</td>
+      <td class="py-3 px-3">
+        <div class="font-bold text-slate-900 text-xs">${escapeHtml(b.namaKegiatan)}</div>
+        <div class="text-[11px] text-slate-500">${escapeHtml(b.instansi)}</div>
+      </td>
+      <td class="py-3 px-3 text-xs text-slate-700">${formatDateIndo(b.tanggalMasuk)} – ${formatDateIndo(b.tanggalKeluar)}</td>
+      <td class="py-3 px-3 text-xs font-bold text-slate-900">${formatRupiah(b.totalEstimasi)}</td>
+      <td class="py-3 px-3">
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${getApprovalBadgeClass(b.statusApproval)}">${escapeHtml(b.statusApproval)}</span>
+      </td>
+      <td class="py-3 px-3 text-right">
+        <button type="button" onclick="openBookingDetailModal('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-800 hover:text-rimba-900 text-xs font-bold transition cursor-pointer">
+          Tinjau
+        </button>
+      </td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5">
+        <div class="text-xs font-semibold text-slate-500">Total Pengajuan Masuk</div>
+        <div class="font-display text-2xl font-extrabold text-slate-900 mt-1">${totalPengajuan}</div>
+        <div class="text-[11px] text-slate-500 mt-1">Seluruh kategori penyewa</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-amber-200 shadow-card p-5">
+        <div class="text-xs font-semibold text-amber-800">Menunggu Verifikasi</div>
+        <div class="font-display text-2xl font-extrabold text-amber-700 mt-1">${pendingCount}</div>
+        <div class="text-[11px] text-amber-800/80 mt-1">Perlu pengecekan surat & jadwal</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-card p-5">
+        <div class="text-xs font-semibold text-rimba-800">Jadwal Disetujui</div>
+        <div class="font-display text-2xl font-extrabold text-rimba-700 mt-1">${approvedCount}</div>
+        <div class="text-[11px] text-rimba-800/80 mt-1">Tercatat di kalender aktif</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5">
+        <div class="text-xs font-semibold text-slate-500">Pendapatan Sewa (Lunas)</div>
+        <div class="font-display text-xl font-extrabold text-emerald-700 mt-1">${formatRupiah(totalPendapatan)}</div>
+        <div class="text-[11px] text-slate-500 mt-1">Terekap dari status Lunas</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Pengajuan Sewa Terbaru</h3>
+          <p class="text-xs text-slate-500">Klik <strong>Tinjau</strong> untuk memeriksa Surat Permohonan (PDF) dan menetapkan persetujuan.</p>
+        </div>
+        <button type="button" onclick="switchAdminTab('bookings')" class="px-3.5 py-2 rounded-xl bg-rimba-700 hover:bg-rimba-800 text-white text-xs font-bold transition cursor-pointer">
+          Kelola Semua Jadwal
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <th class="py-2.5 px-3">Kode</th>
+              <th class="py-2.5 px-3">Kegiatan & Instansi</th>
+              <th class="py-2.5 px-3">Tanggal</th>
+              <th class="py-2.5 px-3">Estimasi</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recentRows || `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Belum ada data pengajuan sewa.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function buildAdminBookingsHtml() {
+  const fStatus = appState.adminBookingFilter || "ALL";
+  const fSearch = (appState.adminBookingSearch || "").trim().toLowerCase();
+  const isAdmin = appState.session && appState.session.role === "Admin";
+
+  const filtered = (appState.bookings || []).filter((b) => {
+    const matchStatus = fStatus === "ALL" || b.statusApproval === fStatus;
+    const matchSearch = !fSearch
+      || String(b.kodeBooking || "").toLowerCase().includes(fSearch)
+      || String(b.namaKegiatan || "").toLowerCase().includes(fSearch)
+      || String(b.instansi || "").toLowerCase().includes(fSearch)
+      || String(b.namaPj || "").toLowerCase().includes(fSearch);
+    return matchStatus && matchSearch;
+  });
+
+  const rowsHtml = filtered.map((b) => {
+    const pdfUrl = getBookingPdfUrl(b);
+    const pdfName = b.suratPermohonan?.fileName || `Surat_${b.kodeBooking}.pdf`;
+
+    return `
+      <tr class="border-b border-slate-100 hover:bg-slate-50/80 align-top">
+        <td class="py-3.5 px-3">
+          <div class="font-mono font-extrabold text-xs text-rimba-900">${escapeHtml(b.kodeBooking)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(b.kategoriPenyewa)}</div>
+        </td>
+        <td class="py-3.5 px-3">
+          <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(b.namaKegiatan)}</div>
+          <div class="text-xs text-slate-600">${escapeHtml(b.instansi)} • <strong>${escapeHtml(b.namaPj)}</strong></div>
+          <div class="text-[11px] text-slate-500 mt-0.5">
+            <i class="fa-solid fa-calendar mr-1"></i>${formatDateIndo(b.tanggalMasuk)} s.d. ${formatDateIndo(b.tanggalKeluar)} (${b.jumlahPeserta} org)
+          </div>
+        </td>
+        <td class="py-3.5 px-3 text-xs space-y-1.5">
+          <div class="font-bold text-slate-800 truncate max-w-[160px]" title="${escapeHtml(pdfName)}">
+            <i class="fa-solid fa-file-pdf text-rose-600 mr-1"></i>${escapeHtml(pdfName)}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openPdfPreviewModal('${escapeHtml(pdfName)}', '${escapeHtml(pdfUrl)}')" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-rimba-900 border border-emerald-200 text-[11px] font-bold transition cursor-pointer">
+              Lihat
+            </button>
+            <button type="button" onclick="downloadBookingPdf('${escapeHtml(b.id)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-bold transition cursor-pointer">
+              Download
+            </button>
+          </div>
+        </td>
+        <td class="py-3.5 px-3 text-xs">
+          <div class="font-extrabold text-rimba-800">${formatRupiah(b.totalEstimasi)}</div>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${getPaymentBadgeClass(b.statusPembayaran)}">${escapeHtml(b.statusPembayaran)}</span>
+        </td>
+        <td class="py-3.5 px-3 text-xs">
+          <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold border ${getApprovalBadgeClass(b.statusApproval)}">${escapeHtml(b.statusApproval)}</span>
+        </td>
+        <td class="py-3.5 px-3 text-right text-xs whitespace-nowrap">
+          <div class="inline-flex flex-col sm:flex-row items-end sm:items-center gap-1.5">
+            <button type="button" onclick="openBookingDetailModal('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold transition cursor-pointer">
+              Detail
+            </button>
+            ${isAdmin && b.statusApproval !== "Disetujui" ? `
+              <button type="button" onclick="quickApproveBooking('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition cursor-pointer">
+                Setujui
+              </button>
+            ` : ""}
+            ${isAdmin ? `
+              <button type="button" onclick="deleteBookingRecord('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition cursor-pointer" title="Hapus Data">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            ` : ""}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="font-display font-bold text-xl text-slate-900">Verifikasi Pengajuan & Jadwal Sewa</h3>
+          <p class="text-xs text-slate-500">Periksa dokumen Surat Permohonan (PDF), status pembayaran, dan persetujuan jadwal kegiatan.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select onchange="appState.adminBookingFilter = this.value; renderAdminWorkspace();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="ALL" ${fStatus === "ALL" ? "selected" : ""}>Semua Status</option>
+            <option value="Menunggu Verifikasi" ${fStatus === "Menunggu Verifikasi" ? "selected" : ""}>Menunggu Verifikasi</option>
+            <option value="Disetujui" ${fStatus === "Disetujui" ? "selected" : ""}>Disetujui</option>
+            <option value="Ditolak" ${fStatus === "Ditolak" ? "selected" : ""}>Ditolak</option>
+          </select>
+          <input type="text" value="${escapeHtml(appState.adminBookingSearch)}" oninput="appState.adminBookingSearch = this.value; renderAdminWorkspace();" placeholder="Cari kode / kegiatan / instansi..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-rimba-600" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <th class="py-2.5 px-3">Kode</th>
+              <th class="py-2.5 px-3">Kegiatan & Pemesan</th>
+              <th class="py-2.5 px-3">Surat Permohonan (PDF)</th>
+              <th class="py-2.5 px-3">Biaya & Bayar</th>
+              <th class="py-2.5 px-3">Persetujuan</th>
+              <th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">Tidak ada data booking yang sesuai dengan filter.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function quickApproveBooking(bookingId) {
+  const b = (appState.bookings || []).find((x) => x.id === bookingId);
+  if (!b) return;
+  b.statusApproval = "Disetujui";
+  if (!b.catatanAdmin) b.catatanAdmin = "Disetujui oleh Admin Buper Kitri Bakti Curug.";
+
+  showLoading("Menyetujui Jadwal...", `Menetapkan status Disetujui untuk ${b.kodeBooking}.`);
+  try {
+    await postDataToServer("upsert", "bookings", b);
+    persistLocalState();
+    refreshAllViews();
+    renderAdminWorkspace();
+    showToast(`Booking ${b.kodeBooking} telah disetujui dan masuk kalender aktif.`, "success");
+  } catch (err) {
+    persistLocalState();
+    refreshAllViews();
+    renderAdminWorkspace();
+    showToast(`Status ${b.kodeBooking} diperbarui secara lokal.`, "warning");
+  } finally {
+    hideLoading();
+  }
+}
+
+async function updateBookingDecision(bookingId, decisionStatus) {
+  const b = (appState.bookings || []).find((x) => x.id === bookingId);
+  if (!b) return;
+
+  const paySelect = document.getElementById("modal-admin-pay-status");
+  const noteInput = document.getElementById("modal-admin-note");
+
+  b.statusApproval = decisionStatus;
+  if (paySelect) b.statusPembayaran = paySelect.value;
+  if (noteInput) b.catatanAdmin = noteInput.value.trim();
+
+  showLoading("Menyimpan Keputusan...", `Memperbarui status ${b.kodeBooking} menjadi ${decisionStatus}.`);
+  try {
+    await postDataToServer("upsert", "bookings", b);
+    persistLocalState();
+    closeBookingDetailModal();
+    refreshAllViews();
+    renderAdminWorkspace();
+    showToast(`Booking ${b.kodeBooking} diperbarui (${decisionStatus}).`, "success");
+  } catch (err) {
+    persistLocalState();
+    closeBookingDetailModal();
+    refreshAllViews();
+    renderAdminWorkspace();
+    showToast("Tersimpan secara lokal.", "warning");
+  } finally {
+    hideLoading();
+  }
+}
+
+async function deleteBookingRecord(bookingId) {
+  const b = (appState.bookings || []).find((x) => x.id === bookingId);
+  if (!b) return;
+  if (!confirm(`Hapus data pengajuan ${b.kodeBooking} (${b.namaKegiatan})?`)) return;
+
+  showLoading("Menghapus Data...", `Menghapus booking ${b.kodeBooking}.`);
+  try {
+    await postDataToServer("delete", "bookings", { id: b.id, kodeBooking: b.kodeBooking });
+  } catch (_) {}
+  appState.bookings = (appState.bookings || []).filter((x) => x.id !== bookingId);
+  persistLocalState();
+  refreshAllViews();
+  renderAdminWorkspace();
+  hideLoading();
+  showToast(`Data ${b.kodeBooking} telah dihapus.`, "info");
+}
+/* --------- akhir bagian kedelapan belas --------- */
+</script>
+<!-- --------- akhir bagian kedelapan belas --------- -->
+
+<!-- --------- bagian kesembilan belas --------- -->
+<script>
+/* --------- bagian kesembilan belas --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - KELOLA SARPRAS, LAPORAN EXCEL, CETAK & SETTING
+ * =========================================================================
+ */
+
+function buildAdminSarprasHtml() {
+  const isAdmin = appState.session && appState.session.role === "Admin";
+  const rows = (appState.facilities || []).map((f) => `
+    <tr class="border-b border-slate-100 hover:bg-slate-50/70">
+      <td class="py-3 px-3">
+        <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(f.name)}</div>
+        <div class="text-[11px] text-slate-500">${escapeHtml(f.category)} • ${escapeHtml(f.capacity || "-")}</div>
+      </td>
+      <td class="py-3 px-3 text-xs font-semibold text-rimba-800">${formatRupiah(f.tariffPramuka)} <span class="text-slate-400">/ ${escapeHtml(f.unitLabel)}</span></td>
+      <td class="py-3 px-3 text-xs font-semibold text-slate-900">${formatRupiah(f.tariffUmum)} <span class="text-slate-400">/ ${escapeHtml(f.unitLabel)}</span></td>
+      <td class="py-3 px-3 text-xs">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${f.status === "Aktif" ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-950"}">
+          ${escapeHtml(f.status || "Aktif")}
+        </span>
+      </td>
+      <td class="py-3 px-3 text-right text-xs whitespace-nowrap">
+        ${isAdmin ? `
+          <button type="button" onclick="toggleFacilityStatus('${escapeHtml(f.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-800 font-bold transition cursor-pointer mr-1">
+            Ubah Status
+          </button>
+          <button type="button" onclick="editFacilityTariffPrompt('${escapeHtml(f.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold transition cursor-pointer mr-1">
+            Edit Tarif
+          </button>
+          <button type="button" onclick="deleteFacilityItem('${escapeHtml(f.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition cursor-pointer">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        ` : `<span class="text-slate-400 italic">Mode Lihat (Sarpras)</span>`}
+      </td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h3 class="font-display font-bold text-xl text-slate-900">Kelola Area, Fasilitas & Tarif Sewa</h3>
+          <p class="text-xs text-slate-500">Atur ketersediaan kavling, gedung, lapangan, wisma, maupun tarif Pramuka/Pelajar dan Umum/Instansi.</p>
+        </div>
+      </div>
+
+      ${isAdmin ? `
+        <form id="add-facility-form" onsubmit="handleAddFacility(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-rimba-800">Tambah Area / Fasilitas Baru</div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Fasilitas / Area *</label>
+              <input id="fac-new-name" type="text" required placeholder="Contoh: Kavling Blok C" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Kategori *</label>
+              <select id="fac-new-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="Kavling Kemah">Kavling Kemah</option>
+                <option value="Aula & Pendopo">Aula & Pendopo</option>
+                <option value="Lapangan Utama">Lapangan Utama</option>
+                <option value="Wisma & Penginapan">Wisma & Penginapan</option>
+                <option value="Perlengkapan Tambahan">Perlengkapan Tambahan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Satuan Hitung *</label>
+              <input id="fac-new-unit" type="text" required value="kavling / malam" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Kapasitas</label>
+              <input id="fac-new-cap" type="text" placeholder="± 100 peserta" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Tarif Pramuka / Pelajar (Rp) *</label>
+              <input id="fac-new-pramuka" type="number" min="0" required value="150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Tarif Umum / Instansi (Rp) *</label>
+              <input id="fac-new-umum" type="number" min="0" required value="300000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2 px-4 rounded-xl bg-rimba-700 hover:bg-rimba-800 text-white text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-plus mr-1"></i> Simpan Fasilitas
+              </button>
+            </div>
+          </div>
+        </form>
+      ` : ""}
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <th class="py-2.5 px-3">Fasilitas / Area</th>
+              <th class="py-2.5 px-3">Tarif Pramuka</th>
+              <th class="py-2.5 px-3">Tarif Umum</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Kelola</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function handleAddFacility(event) {
+  event.preventDefault();
+  const name = (document.getElementById("fac-new-name")?.value || "").trim();
+  const category = document.getElementById("fac-new-cat")?.value || "Kavling Kemah";
+  const unitLabel = (document.getElementById("fac-new-unit")?.value || "unit").trim();
+  const capacity = (document.getElementById("fac-new-cap")?.value || "-").trim();
+  const tariffPramuka = Math.max(0, Number(document.getElementById("fac-new-pramuka")?.value || 0));
+  const tariffUmum = Math.max(0, Number(document.getElementById("fac-new-umum")?.value || 0));
+
+  if (!name) return;
+
+  const newFac = {
+    id: `FAC-${Date.now()}`,
+    code: `KB-${Math.floor(100 + Math.random() * 899)}`,
+    name,
+    category,
+    unitLabel,
+    capacity,
+    tariffPramuka,
+    tariffUmum,
+    status: "Aktif",
+    description: `${name} di kawasan Bumi Perkemahan Kitri Bakti Curug, Kabupaten Tangerang.`,
+    imageUrl: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=75"
+  };
+
+  appState.facilities.push(newFac);
+  persistLocalState();
+  await postDataToServer("upsert", "facilities", newFac).catch(() => {});
+  document.getElementById("add-facility-form")?.reset();
+  refreshAllViews();
+  renderAdminWorkspace();
+  showToast(`Fasilitas "${name}" berhasil ditambahkan.`, "success");
+}
+
+async function toggleFacilityStatus(facilityId) {
+  const f = (appState.facilities || []).find((x) => x.id === facilityId);
+  if (!f) return;
+  f.status = f.status === "Aktif" ? "Maintenance" : "Aktif";
+  persistLocalState();
+  await postDataToServer("upsert", "facilities", f).catch(() => {});
+  refreshAllViews();
+  renderAdminWorkspace();
+  showToast(`Status "${f.name}" diubah menjadi ${f.status}.`, "info");
+}
+
+async function editFacilityTariffPrompt(facilityId) {
+  const f = (appState.facilities || []).find((x) => x.id === facilityId);
+  if (!f) return;
+  const pInput = prompt(`Tarif Pramuka/Pelajar baru untuk "${f.name}" (Rupiah):`, String(f.tariffPramuka || 0));
+  if (pInput === null) return;
+  const uInput = prompt(`Tarif Umum/Instansi baru untuk "${f.name}" (Rupiah):`, String(f.tariffUmum || 0));
+  if (uInput === null) return;
+
+  const pNum = Math.max(0, Number(pInput.replace(/\D/g, "")) || 0);
+  const uNum = Math.max(0, Number(uInput.replace(/\D/g, "")) || 0);
+
+  f.tariffPramuka = pNum;
+  f.tariffUmum = uNum;
+  persistLocalState();
+  await postDataToServer("upsert", "facilities", f).catch(() => {});
+  refreshAllViews();
+  renderAdminWorkspace();
+  showToast(`Tarif "${f.name}" berhasil diperbarui.`, "success");
+}
+
+async function deleteFacilityItem(facilityId) {
+  const f = (appState.facilities || []).find((x) => x.id === facilityId);
+  if (!f) return;
+  if (!confirm(`Hapus fasilitas "${f.name}" dari katalog?`)) return;
+  await postDataToServer("delete", "facilities", { id: f.id }).catch(() => {});
+  appState.facilities = (appState.facilities || []).filter((x) => x.id !== facilityId);
+  persistLocalState();
+  refreshAllViews();
+  renderAdminWorkspace();
+  showToast(`Fasilitas "${f.name}" dihapus.`, "info");
+}
+
+/**
+ * Laporan Rekapitulasi & Export Excel (.xlsx)
+ */
+function buildAdminReportsHtml() {
+  const bookings = appState.bookings || [];
+  const totalNilai = bookings
+    .filter((b) => b.statusApproval !== "Ditolak")
+    .reduce((sum, b) => sum + (Number(b.totalEstimasi) || 0), 0);
+  const totalLunas = bookings
+    .filter((b) => b.statusApproval !== "Ditolak" && b.statusPembayaran === "Lunas")
+    .reduce((sum, b) => sum + (Number(b.totalEstimasi) || 0), 0);
+
+  const reportRows = bookings.map((b, idx) => `
+    <tr class="border-b border-slate-100 text-xs">
+      <td class="py-2.5 px-3">${idx + 1}</td>
+      <td class="py-2.5 px-3 font-mono font-bold">${escapeHtml(b.kodeBooking)}</td>
+      <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(b.namaKegiatan)}</td>
+      <td class="py-2.5 px-3 text-slate-700">${escapeHtml(b.instansi)}</td>
+      <td class="py-2.5 px-3 text-slate-600">${formatDateIndo(b.tanggalMasuk)} – ${formatDateIndo(b.tanggalKeluar)}</td>
+      <td class="py-2.5 px-3 text-right font-bold">${formatRupiah(b.totalEstimasi)}</td>
+      <td class="py-2.5 px-3">${escapeHtml(b.statusApproval)} / ${escapeHtml(b.statusPembayaran)}</td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h3 class="font-display font-bold text-xl text-slate-900">Laporan & Rekapitulasi Penyewaan Buper</h3>
+          <p class="text-xs text-slate-500">Rekap seluruh pengajuan sewa, status persetujuan, dan pemasukan Buper Kitri Bakti Curug.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportBookingsToExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Export Excel (.xlsx)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500">Total Nilai Sewa Aktif (Non-Ditolak)</div>
+          <div class="font-display text-2xl font-extrabold text-slate-900 mt-1">${formatRupiah(totalNilai)}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-xs text-rimba-800">Total Pemasukan Terverifikasi Lunas</div>
+          <div class="font-display text-2xl font-extrabold text-rimba-800 mt-1">${formatRupiah(totalLunas)}</div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <th class="py-2.5 px-3">No</th>
+              <th class="py-2.5 px-3">Kode</th>
+              <th class="py-2.5 px-3">Kegiatan</th>
+              <th class="py-2.5 px-3">Instansi / Gudep</th>
+              <th class="py-2.5 px-3">Periode</th>
+              <th class="py-2.5 px-3 text-right">Nominal</th>
+              <th class="py-2.5 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody>${reportRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function exportBookingsToExcel() {
+  if (typeof XLSX === "undefined") {
+    showToast("Library SheetJS (XLSX) belum termuat.", "error");
+    return;
+  }
+
+  const rows = (appState.bookings || []).map((b, i) => ({
+    No: i + 1,
+    Kode_Booking: b.kodeBooking,
+    Tanggal_Pengajuan: b.createdAt ? b.createdAt.slice(0, 10) : "",
+    Penanggung_Jawab: b.namaPj,
+    Jabatan: b.jabatan,
+    Instansi_Gudep: b.instansi,
+    Kategori_Penyewa: b.kategoriPenyewa,
+    WhatsApp: b.whatsapp,
+    Nama_Kegiatan: b.namaKegiatan,
+    Tanggal_Check_In: b.tanggalMasuk,
+    Tanggal_Check_Out: b.tanggalKeluar,
+    Durasi_Hari: b.durasiHari || 1,
+    Durasi_Malam: b.durasiMalam || 1,
+    Jumlah_Peserta: b.jumlahPeserta || 0,
+    Item_Sewa: (b.items || []).map((it) => `${it.name} (${it.qty})`).join("; "),
+    Estimasi_Biaya_Rp: Number(b.totalEstimasi) || 0,
+    Status_Persetujuan: b.statusApproval,
+    Status_Pembayaran: b.statusPembayaran,
+    File_Surat_PDF: b.suratPermohonan?.fileName || ""
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Rekap_Sewa_KitriBakti");
+  XLSX.writeFile(wb, `Rekap_Penyewaan_Buper_Kitri_Bakti_${toIsoDateStr(new Date())}.xlsx`);
+  showToast("File Excel (.xlsx) berhasil diunduh.", "success");
+}
+
+/**
+ * Pengaturan Google Apps Script & Kontak Pengelola
+ */
+function buildAdminSettingsHtml() {
+  const isAdmin = appState.session && appState.session.role === "Admin";
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <h3 class="font-display font-bold text-xl text-slate-900">Pengaturan Koneksi Google Apps Script & Kontak</h3>
+        <p class="text-xs text-slate-500">Hubungkan aplikasi ini dengan Web App Google Apps Script (doGet / doPost) agar data tersimpan ke Google Sheets & Google Drive.</p>
+      </div>
+
+      <form onsubmit="saveAdminSettings(event)" class="space-y-4">
+        <div>
+          <label for="cfg-script-url" class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script (doGet / doPost)</label>
+          <input id="cfg-script-url" type="url" ${isAdmin ? "" : "disabled"} value="${escapeHtml(appState.scriptUrl || "")}" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-rimba-600 disabled:bg-slate-100" />
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="cfg-admin-wa" class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Admin (Format 628...)</label>
+            <input id="cfg-admin-wa" type="text" ${isAdmin ? "" : "disabled"} value="${escapeHtml(appState.settings.adminWaNumber || CONFIG.DEFAULT_ADMIN_WA)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-rimba-600 disabled:bg-slate-100" />
+          </div>
+          <div>
+            <label for="cfg-admin-wa-label" class="block text-xs font-bold text-slate-700 mb-1">Label Kontak WhatsApp</label>
+            <input id="cfg-admin-wa-label" type="text" ${isAdmin ? "" : "disabled"} value="${escapeHtml(appState.settings.adminWaLabel || CONFIG.DEFAULT_ADMIN_WA_LABEL)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-rimba-600 disabled:bg-slate-100" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cfg-bank-info" class="block text-xs font-bold text-slate-700 mb-1">Informasi Pembayaran / Rekening Resmi</label>
+          <input id="cfg-bank-info" type="text" ${isAdmin ? "" : "disabled"} value="${escapeHtml(appState.settings.bankInfo || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-rimba-600 disabled:bg-slate-100" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="syncAllFromServer(true)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold transition cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i> Uji Ambil Data (doGet)
+          </button>
+
+          ${isAdmin ? `
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rimba-800 hover:bg-rimba-900 text-white text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan
+            </button>
+          ` : ""}
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+async function saveAdminSettings(event) {
+  event.preventDefault();
+  const urlVal = (document.getElementById("cfg-script-url")?.value || "").trim();
+  const waVal = (document.getElementById("cfg-admin-wa")?.value || CONFIG.DEFAULT_ADMIN_WA).trim().replace(/\D/g, "");
+  const waLabelVal = (document.getElementById("cfg-admin-wa-label")?.value || CONFIG.DEFAULT_ADMIN_WA_LABEL).trim();
+  const bankVal = (document.getElementById("cfg-bank-info")?.value || "").trim();
+
+  appState.scriptUrl = urlVal;
+  appState.settings.adminWaNumber = waVal || CONFIG.DEFAULT_ADMIN_WA;
+  appState.settings.adminWaLabel = waLabelVal;
+  appState.settings.bankInfo = bankVal;
+
+  persistLocalState();
+  applyContactSettingsUI();
+  await postDataToServer("upsert", "settings", {
+    ...appState.settings,
+    scriptUrl: appState.scriptUrl
+  }).catch(() => {});
+
+  showToast("Pengaturan berhasil disimpan.", "success");
+  if (appState.scriptUrl) {
+    syncAllFromServer(true);
+  }
+}
+
+/**
+ * Cetak Dokumen Resmi: Invoice & Surat Izin Penggunaan Buper (SIPB)
+ */
+function printBookingDocument(bookingId, docType = "invoice") {
+  const b = (appState.bookings || []).find((x) => x.id === bookingId);
+  if (!b) return;
+
+  const printWrap = document.getElementById("printable-document-container");
+  const printArea = document.getElementById("printable-document-area");
+  if (!printWrap || !printArea) return;
+
+  const isSipb = docType === "sipb";
+  const docTitle = isSipb
+    ? "SURAT IZIN PENGGUNAAN BUMI PERKEMAHAN (SIPB)"
+    : "RINCIAN TAGIHAN / INVOICE PENYEWAAN FASILITAS";
+
+  const rowsHtml = (b.items || []).map((it, i) => `
+    <tr class="border-b border-slate-200">
+      <td class="py-2 px-2 text-xs">${i + 1}</td>
+      <td class="py-2 px-2 text-xs font-semibold">${escapeHtml(it.name)}</td>
+      <td class="py-2 px-2 text-xs text-center">${it.qty} ${escapeHtml(it.unitLabel || "")}</td>
+      <td class="py-2 px-2 text-xs text-right">${formatRupiah(it.unitPrice)}</td>
+      <td class="py-2 px-2 text-xs text-right font-bold">${formatRupiah(it.subtotal)}</td>
+    </tr>
+  `).join("");
+
+  printArea.innerHTML = `
+    <div class="border-b-2 border-slate-900 pb-4 mb-5 flex items-start justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Pengelola Kawasan Kepramukaan & Kegiatan</div>
+        <h2 class="font-display text-xl font-extrabold text-slate-900">BUMI PERKEMAHAN KITRI BAKTI – CURUG</h2>
+        <p class="text-xs text-slate-600">Kecamatan Curug, Kabupaten Tangerang, Provinsi Banten • Layanan: ${escapeHtml(appState.settings.adminWaLabel || "")}</p>
+      </div>
+      <div class="text-right">
+        <div class="font-mono text-sm font-extrabold px-3 py-1 border border-slate-900 rounded">${escapeHtml(b.kodeBooking)}</div>
+        <div class="text-[11px] text-slate-500 mt-1">Tanggal Cetak: ${formatDateIndo(toIsoDateStr(new Date()))}</div>
+      </div>
+    </div>
+
+    <div class="text-center mb-5">
+      <h3 class="font-display text-lg font-extrabold underline tracking-wide">${docTitle}</h3>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+      <div class="space-y-1">
+        <div><strong>Penanggung Jawab:</strong> ${escapeHtml(b.namaPj)} (${escapeHtml(b.jabatan)})</div>
+        <div><strong>Instansi / Gugus Depan:</strong> ${escapeHtml(b.instansi)}</div>
+        <div><strong>Kategori Tarif:</strong> ${escapeHtml(b.kategoriPenyewa)}</div>
+        <div><strong>Kontak WhatsApp:</strong> ${escapeHtml(b.whatsapp)}</div>
+      </div>
+      <div class="space-y-1">
+        <div><strong>Nama Kegiatan:</strong> ${escapeHtml(b.namaKegiatan)}</div>
+        <div><strong>Jadwal Sewa:</strong> ${formatDateIndo(b.tanggalMasuk)} s.d. ${formatDateIndo(b.tanggalKeluar)}</div>
+        <div><strong>Durasi & Peserta:</strong> ${b.durasiHari || 1} Hari / ${b.durasiMalam || 1} Malam • ${b.jumlahPeserta} Orang</div>
+        <div><strong>Status Persetujuan:</strong> ${escapeHtml(b.statusApproval)} (${escapeHtml(b.statusPembayaran)})</div>
+      </div>
+    </div>
+
+    <table class="w-full text-left border-collapse border border-slate-200 mb-5">
+      <thead>
+        <tr class="bg-slate-100 text-[11px] font-bold uppercase border-b border-slate-200">
+          <th class="py-2 px-2">No</th>
+          <th class="py-2 px-2">Area / Fasilitas</th>
+          <th class="py-2 px-2 text-center">Jumlah</th>
+          <th class="py-2 px-2 text-right">Tarif</th>
+          <th class="py-2 px-2 text-right">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr class="bg-slate-50 font-extrabold text-xs">
+          <td colspan="4" class="py-2.5 px-2 text-right">TOTAL ESTIMASI BIAYA SEWA</td>
+          <td class="py-2.5 px-2 text-right text-sm">${formatRupiah(b.totalEstimasi)}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="flex items-end justify-between gap-6 pt-4 text-xs">
+      <div class="max-w-md space-y-1 text-slate-600">
+        <div class="font-bold text-slate-800">Keterangan:</div>
+        <p>${escapeHtml(b.catatanAdmin || (isSipb
+          ? "Dokumen ini merupakan izin penggunaan area/fasilitas Buper Kitri Bakti Curug sesuai jadwal tercantum dengan tetap mematuhi Tata Tertib kawasan."
+          : `Silakan lakukan konfirmasi administrasi/pembayaran kepada Pengelola Buper Kitri Bakti Curug. ${appState.settings.bankInfo || ""}`
+        ))}</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="print-doc-qrcode" class="p-1.5 border border-slate-300 rounded bg-white"></div>
+        <div class="text-center min-w-[160px]">
+          <div>Curug, ${formatDateIndo(toIsoDateStr(new Date()))}</div>
+          <div class="font-bold mt-1">Pengelola Buper Kitri Bakti</div>
+          <div class="h-14"></div>
+          <div class="font-bold underline">Admin / Sekretariat Pengelola</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const qrBox = document.getElementById("print-doc-qrcode");
+  if (qrBox) {
+    qrBox.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrBox, {
+        text: `${b.kodeBooking}|${b.namaKegiatan}|${b.statusApproval}`,
+        width: 72,
+        height: 72
+      });
+    }
+  }
+
+  printWrap.classList.remove("hidden");
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      printWrap.classList.add("hidden");
+    }, 300);
+  }, 150);
+}
+/* --------- akhir bagian kesembilan belas --------- */
+</script>
+<!-- --------- akhir bagian kesembilan belas --------- -->
+
+<!-- --------- bagian kedua puluh --------- -->
+<script>
+/* --------- bagian kedua puluh --------- */
+/**
+ * =========================================================================
+ * BUPER KITRI BAKTI CURUG - NAVIGASI, INISIALISASI & PENUTUP APLIKASI
+ * =========================================================================
+ */
+
+function toggleMobileMenu(forceClose = false) {
+  const drawer = document.getElementById("mobile-nav-drawer");
+  const icon = document.getElementById("mobile-menu-icon");
+  if (!drawer) return;
+
+  const shouldOpen = forceClose ? false : drawer.classList.contains("hidden");
+  if (shouldOpen) {
+    drawer.classList.remove("hidden");
+    if (icon) {
+      icon.classList.remove("fa-bars");
+      icon.classList.add("fa-xmark");
+    }
+  } else {
+    drawer.classList.add("hidden");
+    if (icon) {
+      icon.classList.remove("fa-xmark");
+      icon.classList.add("fa-bars");
+    }
+  }
+}
+
+function switchPublicSection(sectionId, fromMobile = false) {
+  if (fromMobile) toggleMobileMenu(true);
+
+  const publicContainer = document.getElementById("public-landing-container");
+  const portalContainer = document.getElementById("portal-management-container");
+
+  if (portalContainer) portalContainer.classList.add("hidden");
+  if (publicContainer) publicContainer.classList.remove("hidden");
+
+  const targetEl = document.getElementById(sectionId || "beranda");
+  if (targetEl) {
+    targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function togglePortalView() {
+  toggleMobileMenu(true);
+
+  const publicContainer = document.getElementById("public-landing-container");
+  const portalContainer = document.getElementById("portal-management-container");
+  if (!publicContainer || !portalContainer) return;
+
+  const isPortalVisible = !portalContainer.classList.contains("hidden");
+  if (isPortalVisible) {
+    switchPublicSection("beranda");
+  } else {
+    publicContainer.classList.add("hidden");
+    portalContainer.classList.remove("hidden");
+    syncSessionHeaderUI();
+    if (appState.session) {
+      renderAdminWorkspace();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function updateHeroStats() {
+  const kavlingEl = document.getElementById("hero-stat-kavling");
+  const approvedEl = document.getElementById("hero-stat-approved");
+
+  if (kavlingEl) {
+    const activeCount = (appState.facilities || []).filter((f) => f.status === "Aktif").length;
+    kavlingEl.textContent = `${Math.max(activeCount, appState.facilities.length)}+`;
+  }
+
+  if (approvedEl) {
+    const approvedCount = (appState.bookings || []).filter((b) => b.statusApproval === "Disetujui").length;
+    approvedEl.textContent = String(approvedCount);
+  }
+}
+
+function applyContactSettingsUI() {
+  const waDisplay = document.getElementById("contact-wa-display");
+  const waBtn = document.getElementById("btn-wa-admin-direct");
+  const cleanWa = String(appState.settings.adminWaNumber || CONFIG.DEFAULT_ADMIN_WA).replace(/\D/g, "");
+  const label = appState.settings.adminWaLabel || CONFIG.DEFAULT_ADMIN_WA_LABEL;
+
+  if (waDisplay) waDisplay.textContent = label;
+  if (waBtn) {
+    waBtn.href = `https://wa.me/${cleanWa}?text=${encodeURIComponent("Halo Admin Buper Kitri Bakti Curug, saya ingin menanyakan informasi penyewaan.")}`;
+  }
+}
+
+function refreshAllViews() {
+  updateHeroStats();
+  applyContactSettingsUI();
+  renderFacilityCatalog();
+  populateCalendarFacilityFilter();
+  renderAvailabilityCalendar();
+  renderBookingFacilitySelector();
+  recalculateBookingEstimate();
+  syncSessionHeaderUI();
+  if (appState.session && !document.getElementById("portal-management-container")?.classList.contains("hidden")) {
+    renderAdminWorkspace();
+  }
+}
+
+function initDefaultBookingDates() {
+  const masukEl = document.getElementById("bk-tgl-masuk");
+  const keluarEl = document.getElementById("bk-tgl-keluar");
+  const quickDateEl = document.getElementById("quick-check-date");
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const afterTomorrow = new Date();
+  afterTomorrow.setDate(afterTomorrow.getDate() + 2);
+
+  const iso1 = toIsoDateStr(tomorrow);
+  const iso2 = toIsoDateStr(afterTomorrow);
+
+  if (masukEl && !masukEl.value) masukEl.value = iso1;
+  if (keluarEl && !keluarEl.value) keluarEl.value = iso2;
+  if (quickDateEl && !quickDateEl.value) quickDateEl.value = toIsoDateStr(new Date());
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const yearSpan = document.getElementById("footer-year");
+  if (yearSpan) yearSpan.textContent = String(new Date().getFullYear());
+
+  loadLocalState();
+  initDefaultBookingDates();
+  refreshAllViews();
+
+  if (appState.scriptUrl) {
+    syncAllFromServer(false);
+  } else {
+    setSyncBadgeStatus("Mode Lokal Aktif", false);
+  }
+});
+/* --------- akhir bagian kedua puluh --------- */
+</script>
+</body>
+</html>
+<!-- --------- akhir bagian kedua puluh --------- -->
